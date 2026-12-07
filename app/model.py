@@ -57,3 +57,25 @@ def build_frame(clients: list[dict]) -> pd.DataFrame:
 def predict_proba(clients: list[dict]) -> np.ndarray:
     """Probabilité de défaut (classe 1) de chaque client."""
     return load_model().predict_proba(build_frame(clients))[:, 1]
+
+
+def score(features: dict) -> dict:
+    """Score d'un client : probabilité de défaut, décision et seuil.
+
+    Point d'entrée unique de la prédiction, utilisé par l'endpoint /predict et par
+    l'interface web : les deux renvoient toujours exactement le même résultat.
+    """
+    probability = float(predict_proba([features])[0])
+    threshold = get_threshold()
+    return {"probability": probability, "decision": decide(probability, threshold), "threshold": threshold}
+
+
+def categories(variable: str) -> list[str]:
+    """Modalités connues du modèle pour une variable catégorielle (vues à l'entraînement)."""
+    prep = load_model().named_steps["prep"]
+    for nom, transformeur, colonnes in prep.transformers_:
+        if nom == "cat" and variable in colonnes:
+            encodeur = transformeur.steps[-1][1]
+            modalites = encodeur.categories_[list(colonnes).index(variable)]
+            return sorted(str(m) for m in modalites if m != "MANQUANT")
+    raise KeyError(f"{variable} n'est pas une variable catégorielle du modèle")

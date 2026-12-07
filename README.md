@@ -2,6 +2,8 @@
 
 API de credit scoring : expose le modèle LightGBM entraîné dans `notebooks/credit_scoring.ipynb`.
 Pour un client, l'API renvoie sa probabilité de défaut et la décision d'octroi du crédit.
+Une interface web (Gradio), servie par la même application sur `/ui`, permet de saisir un client
+et de voir son score sans écrire de requête.
 
 ## Modèle
 
@@ -18,7 +20,9 @@ Pour un client, l'API renvoie sa probabilité de défaut et la décision d'octro
 
 ```
 app/                      code de l'API (FastAPI)
-  main.py                 endpoints
+  main.py                 endpoints, et montage de l'interface web sur /ui
+  ui.py                   interface web (Gradio)
+  features.py             formulaire (unités lisibles) -> variables du modèle (formules du notebook)
   model.py                chargement du modèle, préparation des entrées, prédiction
   schemas.py              schémas d'entrée / sortie (générés depuis model_metadata.json)
 models/
@@ -54,11 +58,13 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
-Documentation interactive (Swagger) : http://127.0.0.1:8000/docs
+- Interface web : http://127.0.0.1:8000/ui
+- Documentation interactive (Swagger) : http://127.0.0.1:8000/docs
 
 | Endpoint      | Méthode | Description                                        |
 |---------------|---------|----------------------------------------------------|
-| `/`           | GET     | Redirige vers la documentation (`/docs`)           |
+| `/`           | GET     | Redirige vers l'interface web (`/ui`)              |
+| `/ui`         | GET     | Interface web : formulaire client et score         |
 | `/health`     | GET     | Vérifie que l'API répond                           |
 | `/model-info` | GET     | Modèle, seuil, liste et type des variables         |
 | `/predict`    | POST    | Probabilité de défaut et décision pour un client   |
@@ -79,6 +85,21 @@ Une variable inconnue ou de mauvais type est rejetée (HTTP 422).
 
 Variables d'environnement : `MODEL_PATH`, `MODEL_METADATA_PATH`, `DECISION_THRESHOLD`
 (par défaut, le seuil de `model_metadata.json`).
+
+
+## Interface web
+
+Servie sur `/ui` par la même application que l'API (même conteneur, même port), et page d'accueil
+du Space Hugging Face. Elle passe par la même fonction de score que `/predict` : résultat identique.
+
+- **Profil de départ** : nouveau client, ou client d'exemple du jeu de validation. Un client d'exemple
+  apporte aussi son historique de crédit (autres organismes, demandes précédentes...), qui ne se saisit pas.
+- **Formulaire** : les variables les plus importantes du modèle, en unités lisibles (scores externes,
+  montants, âge et ancienneté en années...). Les variables dérivées (moyenne des scores externes,
+  durée du crédit, taux d'effort...) sont recalculées avec les formules du notebook
+  ([app/features.py](app/features.py)) ; un test vérifie qu'elles redonnent exactement les valeurs du notebook.
+- **Résultat** : décision, probabilité de défaut positionnée par rapport au seuil, réponse de l'API
+  et variables envoyées au modèle.
 
 ## Tests
 
@@ -157,7 +178,8 @@ Les rapports de tests (JUnit XML) et de couverture sont attachés à chaque run.
 ## Déploiement sur Hugging Face Spaces
 
 - Space : [tessilimic/credit_scoring](https://huggingface.co/spaces/tessilimic/credit_scoring)
-- API : https://tessilimic-credit-scoring.hf.space (documentation sur `/docs`)
+- Interface web : https://tessilimic-credit-scoring.hf.space (page d'accueil du Space)
+- API : https://tessilimic-credit-scoring.hf.space/predict (documentation sur `/docs`)
 
 Le Space est de type Docker : Hugging Face construit l'image à partir du `Dockerfile`.
 Le script [scripts/deploy_hf_space.py](scripts/deploy_hf_space.py) clone le dépôt git du Space,

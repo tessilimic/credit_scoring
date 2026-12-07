@@ -8,10 +8,10 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_racine_redirige_vers_la_documentation(client):
+def test_racine_redirige_vers_l_interface(client):
     response = client.get("/", follow_redirects=False)
     assert response.status_code in (302, 307)
-    assert response.headers["location"].endswith("/docs")
+    assert response.headers["location"].endswith("/ui")
 
 
 def test_documentation_disponible(client):
@@ -38,3 +38,9 @@ def test_predictions_identiques_au_modele_d_origine(client, examples):
 
 def test_requete_invalide_rejetee(client):
     assert client.post("/predict", json={"VARIABLE_INCONNUE": 1}).status_code == 422
+
+
+def test_interface_web_disponible(client):
+    response = client.get("/ui/")
+    assert response.status_code == 200
+    assert "gradio" in response.text.lower()

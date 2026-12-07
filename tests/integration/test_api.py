@@ -62,10 +62,10 @@ def test_predict_json_invalide_rejete(client):
     assert response.status_code == 422
 
 
-def test_racine_redirige_vers_la_documentation(client):
+def test_racine_redirige_vers_l_interface(client):
     response = client.get("/", follow_redirects=False)
     assert response.status_code in (302, 307)
-    assert response.headers["location"].endswith("/docs")
+    assert response.headers["location"].endswith("/ui")
 
 
 def test_documentation_disponible(client):
