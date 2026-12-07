@@ -27,7 +27,10 @@ models/
   input_example.json      clients d'exemple + probabilités de référence (tests)
 notebooks/                exploration et entraînement
 scripts/export_model.py   export du modèle MLflow vers models/
-tests/                    tests unitaires (pytest)
+tests/
+  unit/                   tests unitaires : logique pure, sans HTTP ni inférence
+  integration/            tests d'intégration : API complète avec le vrai modèle
+.github/workflows/ci.yml  CI/CD GitHub Actions
 ```
 
 ## Installation
@@ -39,7 +42,7 @@ pip install -r requirements-dev.txt
 ```
 
 `requirements.txt` contient les dépendances de l'API seule (utilisées par l'image Docker),
-`requirements-dev.txt` y ajoute les tests et MLflow.
+`requirements-dev.txt` y ajoute les outils de test.
 
 ## Lancer l'API
 
@@ -75,17 +78,22 @@ Variables d'environnement : `MODEL_PATH`, `MODEL_METADATA_PATH`, `DECISION_THRES
 ## Tests
 
 ```bash
-pytest
+pytest                      # tous les tests
+pytest tests/unit           # tests unitaires
+pytest tests/integration    # tests d'intégration (API lancée en mémoire)
 ```
 
-Les tests vérifient notamment que l'API redonne exactement les probabilités calculées par le
+Les tests d'intégration peuvent aussi viser une API réellement lancée (conteneur Docker,
+déploiement...) : `API_URL=http://localhost:8000 pytest tests/integration`.
+
+Les tests d'intégration vérifient notamment que l'API redonne exactement les probabilités calculées par le
 modèle d'origine (enregistré dans MLflow) sur des clients du jeu de validation.
 
 ## Mettre à jour le modèle
 
 Après un nouvel entraînement, le notebook enregistre le modèle dans le Model Registry MLflow
 (`pret_a_depenser_scoring`), rattaché au run `lightgbm_final` qui contient le seuil de décision.
-L'exporter ensuite vers `models/` avec l'environnement Python du notebook :
+L'exporter ensuite vers `models/` avec l'environnement Python du notebook (qui contient MLflow) :
 
 ```bash
 python scripts/export_model.py                     # dernière version, serveur MLflow sur http://127.0.0.1:5000
@@ -105,3 +113,20 @@ puis relancer `pytest` pour vérifier le modèle exporté.
 docker build -t credit-scoring .
 docker run -p 8000:8000 credit-scoring
 ```
+
+L'image tourne avec un utilisateur non-root et expose un healthcheck sur `/health`.
+Le port d'écoute peut être imposé par la variable `PORT` (8000 par défaut).
+
+## CI/CD (GitHub Actions)
+
+Le workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) enchaîne :
+
+1. **Tests unitaires**
+2. **Tests d'intégration** (API en mémoire), si les tests unitaires passent
+3. **Build et test de l'image Docker**, si les tests d'intégration passent : l'image est construite,
+   lancée, et les tests d'intégration sont rejoués contre le conteneur
+4. **Publication de l'image** sur `ghcr.io/<owner>/credit-scoring-api` (tags `latest` et `sha-xxxxxxx`),
+   uniquement sur `main` (après fusion d'une PR)
+
+Il se déclenche sur chaque pull request vers `main`, sur chaque push sur `main`, et à la demande
+(onglet Actions > CI > Run workflow). Les rapports de tests (JUnit XML) sont attachés à chaque run.

@@ -1,5 +1,7 @@
-"""Tests des endpoints de l'API."""
+"""Tests d'intégration : requêtes HTTP sur l'API complète, avec le vrai modèle."""
 import pytest
+
+from tests.integration.conftest import distant
 
 
 def test_health(client):
@@ -35,6 +37,17 @@ def test_predict_client_vide(client):
     assert 0 <= response.json()["probability"] <= 1
 
 
+def test_categorielle_null_equivaut_a_manquant(client, examples):
+    """À l'entraînement, une catégorielle manquante devient "MANQUANT" : envoyer null
+    doit donner la même prédiction."""
+    features = examples["clients"][0]
+    assert features["FONDKAPREMONT_MODE"] is None
+    p_null = client.post("/predict", json=features).json()["probability"]
+    p_manquant = client.post(
+        "/predict", json={**features, "FONDKAPREMONT_MODE": "MANQUANT"}).json()["probability"]
+    assert p_null == pytest.approx(p_manquant, abs=1e-12)
+
+
 def test_predict_variable_inconnue_rejetee(client, examples):
     features = {**examples["clients"][0], "VARIABLE_INCONNUE": 1}
     assert client.post("/predict", json=features).status_code == 422
@@ -45,6 +58,18 @@ def test_predict_mauvais_type_rejete(client, examples):
     assert client.post("/predict", json=features).status_code == 422
 
 
+def test_predict_json_invalide_rejete(client):
+    response = client.post("/predict", content="pas du json",
+                           headers={"Content-Type": "application/json"})
+    assert response.status_code == 422
+
+
+def test_documentation_disponible(client):
+    assert client.get("/docs").status_code == 200
+    assert client.get("/openapi.json").status_code == 200
+
+
+@distant
 def test_seuil_surcharge_par_variable_d_environnement(client, examples, monkeypatch):
     monkeypatch.setenv("DECISION_THRESHOLD", "0.99")
     resultat = client.post("/predict", json=examples["clients"][0]).json()

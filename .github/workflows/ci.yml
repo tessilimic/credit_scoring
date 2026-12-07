@@ -1,0 +1,170 @@
+# CI/CD de l'API de credit scoring
+#
+#   tests unitaires ──> tests d'intégration ──> build + test de l'image Docker ──> publication (main uniquement)
+#
+# - Sur une pull request vers main : tests, puis construction de l'image et tests
+#   d'intégration rejoués contre le conteneur. Rien n'est publié.
+# - Sur un push sur main (PR fusionnée) : mêmes étapes, puis publication de l'image
+#   sur GitHub Container Registry (ghcr.io).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un nouveau push sur la même branche annule le run précédent, devenu inutile
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.11"
+  IMAGE_NAME: credit-scoring-api
+
+jobs:
+  unit-tests:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Lancer les tests unitaires
+        run: pytest tests/unit --junitxml=reports/unit.xml
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-unitaires
+          path: reports/unit.xml
+
+  integration-tests:
+    name: Tests d'intégration
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Lancer les tests d'intégration (API en mémoire)
+        run: pytest tests/integration --junitxml=reports/integration.xml
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-integration
+          path: reports/integration.xml
+
+  docker:
+    name: Build et test de l'image Docker
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construire l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true                      # image gardée localement pour la tester
+          tags: ${{ env.IMAGE_NAME }}:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Démarrer le conteneur
+        run: |
+          docker run -d --name api -p 8000:8000 ${{ env.IMAGE_NAME }}:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health; then echo; echo "API prête"; exit 0; fi
+            sleep 2
+          done
+          echo "L'API n'a pas démarré en 60 s"; docker logs api; exit 1
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances de test
+        run: pip install -r requirements-dev.txt
+
+      - name: Rejouer les tests d'intégration contre le conteneur
+        env:
+          API_URL: http://localhost:8000
+        run: pytest tests/integration --junitxml=reports/docker.xml
+
+      - name: Logs du conteneur
+        if: always()
+        run: docker logs api
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-docker
+          path: reports/docker.xml
+
+  publish:
+    name: Publication de l'image (ghcr.io)
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Connexion à GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags de l'image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha          # réutilise les couches construites par le job docker
