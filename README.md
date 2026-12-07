@@ -80,8 +80,24 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
 {"probability": 0.297, "decision": "accordé", "threshold": 0.51}
 ```
 
-Toutes les variables sont optionnelles : une variable absente ou `null` est traitée comme manquante.
-Une variable inconnue ou de mauvais type est rejetée (HTTP 422).
+### Validation des entrées
+
+Toute requête qui ne respecte pas ces règles est refusée (HTTP 422, avec la variable en cause).
+Elles sont définies dans [app/schemas.py](app/schemas.py) et s'appliquent aussi à l'interface web.
+
+- **Champs obligatoires** : `AMT_INCOME_TOTAL`, `AMT_ANNUITY`, `DAYS_BIRTH`, `CODE_GENDER`,
+  `NAME_CONTRACT_TYPE`, et au moins un score externe (`EXT_SOURCE_1`, `_2` ou `_3`).
+  Les autres variables sont optionnelles : absentes ou `null`, elles sont traitées comme manquantes.
+- **Plages de valeurs** : montants strictement positifs, âge entre 18 et 100 ans
+  (`DAYS_BIRTH`), ancienneté et autres durées `DAYS_*` négatives ou nulles, scores externes entre 0 et 1,
+  effectifs positifs ou nuls, ratios du crédit strictement positifs. Ces bornes ont été vérifiées
+  sur les données d'entraînement et de test : aucun client réel n'en sort.
+- **Types stricts** : un nombre doit être un nombre JSON (`"150000"` ou `true` sont refusés) ;
+  une variable catégorielle n'accepte que les modalités vues à l'entraînement
+  (listées par `/model-info`) ; une variable inconnue est refusée.
+
+Ces règles sont testées à chaque niveau : schéma (unitaires), API et formulaire (intégration),
+API déployée (e2e).
 
 Variables d'environnement : `MODEL_PATH`, `MODEL_METADATA_PATH`, `DECISION_THRESHOLD`
 (par défaut, le seuil de `model_metadata.json`).

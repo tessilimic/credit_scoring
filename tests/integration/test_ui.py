@@ -1,9 +1,15 @@
 """Tests d'intégration de l'interface web : servie par l'API, avec le vrai modèle."""
+import gradio as gr
 import pytest
 
 from app.features import CHAMPS_FORMULAIRE
 from app.model import categories, score
 from app.ui import NOUVEAU, evaluer, valeurs_formulaire
+
+
+def _evaluer_nouveau(**modifications):
+    valeurs = dict(zip(CHAMPS_FORMULAIRE, valeurs_formulaire(NOUVEAU)), **modifications)
+    return evaluer(NOUVEAU, *[valeurs[c] for c in CHAMPS_FORMULAIRE])
 
 
 def test_interface_servie(client):
@@ -56,3 +62,32 @@ def test_listes_deroulantes_alimentees_par_le_modele():
 def test_score_coherent():
     resultat = score({})
     assert resultat["decision"] in ("accordé", "refusé")
+
+
+# ---------- Saisies invalides : message d'erreur au lieu d'un score ----------
+
+@pytest.mark.parametrize("modifications, message", [
+    ({"revenu": None}, "« Revenu annuel » est obligatoire"),                     # champ obligatoire manquant
+    ({"genre": None}, "« Genre » est obligatoire"),
+    ({"ext_source_1": None, "ext_source_2": None, "ext_source_3": None}, "Au moins un score externe"),
+    ({"age": -5}, "« Âge (années) » doit être au moins 18"),                     # hors plage
+    ({"revenu": -1000}, "« Revenu annuel » doit être strictement positif"),
+    ({"ext_source_2": 1.5}, "« Score externe 2 » doit être au plus 1"),
+])
+def test_saisie_invalide_affiche_une_erreur(modifications, message):
+    with pytest.raises(gr.Error) as exc:
+        _evaluer_nouveau(**modifications)
+    assert message in exc.value.message
+
+
+def test_valeur_refusee_par_l_api_affiche_une_erreur():
+    """Dernier filet de sécurité : une valeur que seul le schéma de l'API refuse (ici une
+    modalité inconnue, impossible à choisir dans la liste déroulante) est aussi signalée."""
+    with pytest.raises(gr.Error) as exc:
+        _evaluer_nouveau(genre="Z")
+    assert "CODE_GENDER" in exc.value.message
+
+
+def test_saisie_valide_donne_un_score():
+    _, resultat, _ = _evaluer_nouveau()
+    assert 0 <= resultat["probability"] <= 1

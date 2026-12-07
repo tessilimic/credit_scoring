@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
 from app.model import get_threshold, load_metadata, load_model, score
-from app.schemas import ClientFeatures, ModelInfo, Prediction
+from app.schemas import CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures, ModelInfo, Prediction
 from app.ui import construire_interface
 
 UI_PATH = "/ui"
@@ -43,7 +43,8 @@ def health() -> dict:
 @app.get("/model-info", response_model=ModelInfo)
 def model_info() -> dict:
     meta = load_metadata()
-    return {**meta, "decision_threshold": get_threshold()}
+    return {**meta, "decision_threshold": get_threshold(),
+            "required_features": sorted(CHAMPS_OBLIGATOIRES) + [" ou ".join(SCORES_EXTERNES)]}
 
 
 @app.post("/predict", response_model=Prediction)

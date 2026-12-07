@@ -36,8 +36,34 @@ def test_predictions_identiques_au_modele_d_origine(client, examples):
         assert resultat["decision"] == ("refusé" if attendu >= 0.51 else "accordé")
 
 
-def test_requete_invalide_rejetee(client):
-    assert client.post("/predict", json={"VARIABLE_INCONNUE": 1}).status_code == 422
+def _champs_en_erreur(response) -> set[str]:
+    assert response.status_code == 422
+    return {str(err["loc"][1]) if len(err["loc"]) > 1 else "client" for err in response.json()["detail"]}
+
+
+def test_champs_obligatoires_manquants(client, examples):
+    sans_revenu = {k: v for k, v in examples["clients"][0].items() if k != "AMT_INCOME_TOTAL"}
+    assert _champs_en_erreur(client.post("/predict", json=sans_revenu)) == {"AMT_INCOME_TOTAL"}
+    assert "AMT_INCOME_TOTAL" in _champs_en_erreur(client.post("/predict", json={}))
+
+
+@pytest.mark.parametrize("variable, valeur", [
+    ("DAYS_BIRTH", 5 * 365.25),   # âge de -5 ans
+    ("AMT_INCOME_TOTAL", -1000),  # revenu négatif
+])
+def test_valeur_hors_plage_rejetee(client, examples, variable, valeur):
+    features = {**examples["clients"][0], variable: valeur}
+    assert _champs_en_erreur(client.post("/predict", json=features)) == {variable}
+
+
+@pytest.mark.parametrize("variable, valeur", [
+    ("AMT_INCOME_TOTAL", "beaucoup"),  # texte au lieu d'un nombre
+    ("CODE_GENDER", "Z"),              # modalité inconnue
+    ("VARIABLE_INCONNUE", 1),
+])
+def test_mauvais_type_rejete(client, examples, variable, valeur):
+    features = {**examples["clients"][0], variable: valeur}
+    assert _champs_en_erreur(client.post("/predict", json=features)) == {variable}
 
 
 def test_interface_web_disponible(client):

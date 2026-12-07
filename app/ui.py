@@ -1,16 +1,56 @@
 """Interface web (Gradio) : saisir un client et voir sa probabilité de défaut.
 
 Servie par la même application que l'API (montée sur /ui dans app/main.py). Elle passe par
-la même fonction de score que l'endpoint /predict : résultat identique, sans appel réseau.
+la même validation (schéma ClientFeatures) et la même fonction de score que l'endpoint
+/predict : résultat identique, sans appel réseau.
 """
 import json
+from dataclasses import dataclass
 
 import gradio as gr
+from pydantic import ValidationError
 
 from app.features import CHAMPS_FORMULAIRE, features_vers_formulaire, formulaire_vers_features
 from app.model import MODELS_DIR, categories, load_metadata, score
+from app.schemas import ClientFeatures
 
 NOUVEAU = "Nouveau client (sans historique de crédit)"
+
+
+@dataclass(frozen=True)
+class Regle:
+    """Libellé et contraintes d'un champ du formulaire (mêmes règles que l'API, en unités lisibles)."""
+    libelle: str
+    obligatoire: bool = False
+    minimum: float | None = None
+    strictement_positif: bool = False
+    maximum: float | None = None
+    info: str | None = None
+
+
+REGLES = {
+    "ext_source_1": Regle("Score externe 1", minimum=0, maximum=1),
+    "ext_source_2": Regle("Score externe 2", minimum=0, maximum=1),
+    "ext_source_3": Regle("Score externe 3", minimum=0, maximum=1),
+    "credit": Regle("Montant du crédit", minimum=0, strictement_positif=True),
+    "annuite": Regle("Annuité", obligatoire=True, minimum=0, strictement_positif=True),
+    "prix_bien": Regle("Prix du bien financé", minimum=0, strictement_positif=True),
+    "type_contrat": Regle("Type de contrat", obligatoire=True),
+    "age": Regle("Âge (années)", obligatoire=True, minimum=18, maximum=100),
+    "anciennete": Regle("Ancienneté dans l'emploi (années)", minimum=0, maximum=100, info="Vide = sans emploi"),
+    "revenu": Regle("Revenu annuel", obligatoire=True, minimum=0, strictement_positif=True),
+    "type_revenu": Regle("Type de revenu"),
+    "etudes": Regle("Niveau d'études"),
+    "genre": Regle("Genre", obligatoire=True),
+    "situation_familiale": Regle("Situation familiale"),
+    "membres_foyer": Regle("Membres du foyer", minimum=1),
+    "enfants": Regle("Enfants", minimum=0),
+    "logement": Regle("Logement"),
+    "proprietaire": Regle("Propriétaire (Y/N)"),
+    "vehicule": Regle("Véhicule (Y/N)"),
+    "age_vehicule": Regle("Âge du véhicule (années)", minimum=0, info="Vide = pas de véhicule"),
+}
+SCORES_EXTERNES = ("ext_source_1", "ext_source_2", "ext_source_3")
 
 # Valeurs proposées pour un nouveau client (montants dans la devise du jeu de données)
 VALEURS_NOUVEAU = {
@@ -42,6 +82,28 @@ def valeurs_formulaire(depart: str) -> list:
     return [saisie.get(champ) for champ in CHAMPS_FORMULAIRE]
 
 
+def verifier_formulaire(saisie: dict) -> list[str]:
+    """Erreurs de saisie, formulées avec les libellés du formulaire (liste vide si tout est correct)."""
+    erreurs = []
+    for champ, regle in REGLES.items():
+        valeur = saisie.get(champ)
+        if valeur is None or valeur == "":
+            if regle.obligatoire:
+                erreurs.append(f"« {regle.libelle} » est obligatoire.")
+            continue
+        if isinstance(valeur, str):
+            continue
+        if regle.strictement_positif and valeur <= 0:
+            erreurs.append(f"« {regle.libelle} » doit être strictement positif (saisi : {valeur:g}).")
+        elif regle.minimum is not None and valeur < regle.minimum:
+            erreurs.append(f"« {regle.libelle} » doit être au moins {regle.minimum:g} (saisi : {valeur:g}).")
+        if regle.maximum is not None and valeur > regle.maximum:
+            erreurs.append(f"« {regle.libelle} » doit être au plus {regle.maximum:g} (saisi : {valeur:g}).")
+    if all(saisie.get(c) is None for c in SCORES_EXTERNES):
+        erreurs.append("Au moins un score externe est obligatoire.")
+    return erreurs
+
+
 def carte_resultat(resultat: dict) -> str:
     p, seuil, decision = resultat["probability"], resultat["threshold"], resultat["decision"]
     couleur = "#1b7f3b" if decision == "accordé" else "#b3261e"
@@ -65,11 +127,24 @@ def carte_resultat(resultat: dict) -> str:
 
 
 def evaluer(depart: str, *valeurs) -> tuple[str, dict, dict]:
-    """Callback du bouton : variables du modèle -> score, comme un appel à /predict."""
-    variables = {f["name"] for f in load_metadata()["features"]}
+    """Callback du bouton : saisie -> variables du modèle -> validation -> score, comme /predict.
+
+    Une saisie invalide affiche un message d'erreur (gr.Error) au lieu d'un score.
+    """
     saisie = dict(zip(CHAMPS_FORMULAIRE, valeurs))
+    if erreurs := verifier_formulaire(saisie):
+        raise gr.Error("\n".join(erreurs), title="Saisie invalide")
+
+    variables = {f["name"] for f in load_metadata()["features"]}
     features = formulaire_vers_features(saisie, base=profils()[depart], variables=variables)
-    resultat = score(features)
+    try:
+        # Mêmes règles que l'API (dernier filet de sécurité, ex. variable dérivée incohérente)
+        client = ClientFeatures.model_validate(features)
+    except ValidationError as e:
+        details = "\n".join(f"{'.'.join(map(str, err['loc'])) or 'client'} : {err['msg']}" for err in e.errors())
+        raise gr.Error(details, title="Client refusé par l'API") from e
+
+    resultat = score(client.model_dump(by_alias=True))
     # Variables du modèle couvertes par le formulaire (saisies ou recalculées)
     couvertes = set(formulaire_vers_features({}, variables=variables))
     calculees = {k: features[k] for k in sorted(couvertes)}
@@ -79,18 +154,25 @@ def evaluer(depart: str, *valeurs) -> tuple[str, dict, dict]:
 def construire_interface() -> gr.Blocks:
     initiales = dict(zip(CHAMPS_FORMULAIRE, valeurs_formulaire(NOUVEAU)))
 
-    def nombre(champ, label, info=None, **kwargs):
-        return gr.Number(value=initiales[champ], label=label, info=info, **kwargs)
+    def libelle(champ):
+        regle = REGLES[champ]
+        return f"{regle.libelle} *" if regle.obligatoire else regle.libelle
 
-    def liste(champ, label, variable):
-        return gr.Dropdown(choices=categories(variable), value=initiales[champ], label=label)
+    def nombre(champ, **kwargs):
+        regle = REGLES[champ]
+        return gr.Number(value=initiales[champ], label=libelle(champ), info=regle.info,
+                         minimum=regle.minimum, maximum=regle.maximum, **kwargs)
+
+    def liste(champ, variable):
+        return gr.Dropdown(choices=categories(variable), value=initiales[champ], label=libelle(champ))
 
     with gr.Blocks(title="Credit Scoring", analytics_enabled=False) as interface:
         gr.Markdown(
             "# Credit Scoring\n"
             "Saisissez les informations d'un client pour obtenir sa **probabilité de défaut** et la "
             "**décision d'octroi** du crédit (modèle LightGBM). Partir d'un client d'exemple reprend "
-            "aussi son historique de crédit (autres organismes, demandes précédentes), qui ne se saisit pas ici."
+            "aussi son historique de crédit (autres organismes, demandes précédentes), qui ne se saisit pas ici.\n\n"
+            "Les champs marqués * sont obligatoires, ainsi qu'au moins un score externe."
         )
         with gr.Row():
             with gr.Column(scale=3):
@@ -99,39 +181,37 @@ def construire_interface() -> gr.Blocks:
                 with gr.Group():
                     gr.Markdown("### Scores externes\nNotes d'organismes externes, entre 0 et 1 (vide = inconnu)")
                     with gr.Row():
-                        ext1 = nombre("ext_source_1", "Score externe 1", minimum=0, maximum=1, step=0.01)
-                        ext2 = nombre("ext_source_2", "Score externe 2", minimum=0, maximum=1, step=0.01)
-                        ext3 = nombre("ext_source_3", "Score externe 3", minimum=0, maximum=1, step=0.01)
+                        ext1 = nombre("ext_source_1", step=0.01)
+                        ext2 = nombre("ext_source_2", step=0.01)
+                        ext3 = nombre("ext_source_3", step=0.01)
 
                 with gr.Group():
                     gr.Markdown("### Crédit demandé")
                     with gr.Row():
-                        credit = nombre("credit", "Montant du crédit", minimum=0)
-                        annuite = nombre("annuite", "Annuité", minimum=0)
-                        prix_bien = nombre("prix_bien", "Prix du bien financé", minimum=0)
-                    type_contrat = liste("type_contrat", "Type de contrat", "NAME_CONTRACT_TYPE")
+                        credit = nombre("credit")
+                        annuite = nombre("annuite")
+                        prix_bien = nombre("prix_bien")
+                    type_contrat = liste("type_contrat", "NAME_CONTRACT_TYPE")
 
                 with gr.Group():
                     gr.Markdown("### Client")
                     with gr.Row():
-                        age = nombre("age", "Âge (années)", minimum=18, maximum=100)
-                        anciennete = nombre("anciennete", "Ancienneté dans l'emploi (années)",
-                                            "Vide = sans emploi", minimum=0)
-                        revenu = nombre("revenu", "Revenu annuel", minimum=0)
+                        age = nombre("age")
+                        anciennete = nombre("anciennete")
+                        revenu = nombre("revenu")
                     with gr.Row():
-                        type_revenu = liste("type_revenu", "Type de revenu", "NAME_INCOME_TYPE")
-                        etudes = liste("etudes", "Niveau d'études", "NAME_EDUCATION_TYPE")
-                        genre = liste("genre", "Genre", "CODE_GENDER")
+                        type_revenu = liste("type_revenu", "NAME_INCOME_TYPE")
+                        etudes = liste("etudes", "NAME_EDUCATION_TYPE")
+                        genre = liste("genre", "CODE_GENDER")
                     with gr.Row():
-                        situation = liste("situation_familiale", "Situation familiale", "NAME_FAMILY_STATUS")
-                        membres = nombre("membres_foyer", "Membres du foyer", minimum=1, precision=0)
-                        enfants = nombre("enfants", "Enfants", minimum=0, precision=0)
+                        situation = liste("situation_familiale", "NAME_FAMILY_STATUS")
+                        membres = nombre("membres_foyer", precision=0)
+                        enfants = nombre("enfants", precision=0)
                     with gr.Row():
-                        logement = liste("logement", "Logement", "NAME_HOUSING_TYPE")
-                        proprietaire = liste("proprietaire", "Propriétaire (Y/N)", "FLAG_OWN_REALTY")
-                        vehicule = liste("vehicule", "Véhicule (Y/N)", "FLAG_OWN_CAR")
-                        age_vehicule = nombre("age_vehicule", "Âge du véhicule (années)",
-                                              "Vide = pas de véhicule", minimum=0)
+                        logement = liste("logement", "NAME_HOUSING_TYPE")
+                        proprietaire = liste("proprietaire", "FLAG_OWN_REALTY")
+                        vehicule = liste("vehicule", "FLAG_OWN_CAR")
+                        age_vehicule = nombre("age_vehicule")
 
                 bouton = gr.Button("Évaluer le client", variant="primary")
 

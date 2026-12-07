@@ -72,10 +72,7 @@ def score(features: dict) -> dict:
 
 def categories(variable: str) -> list[str]:
     """Modalités connues du modèle pour une variable catégorielle (vues à l'entraînement)."""
-    prep = load_model().named_steps["prep"]
-    for nom, transformeur, colonnes in prep.transformers_:
-        if nom == "cat" and variable in colonnes:
-            encodeur = transformeur.steps[-1][1]
-            modalites = encodeur.categories_[list(colonnes).index(variable)]
-            return sorted(str(m) for m in modalites if m != "MANQUANT")
+    for f in load_metadata()["features"]:
+        if f["name"] == variable and f["type"] == "categorical":
+            return f["categories"]
     raise KeyError(f"{variable} n'est pas une variable catégorielle du modèle")
