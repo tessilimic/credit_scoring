@@ -1,10 +1,26 @@
 """API de credit scoring."""
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
 
-from app.model import THRESHOLD, predict_proba
-from app.schemas import ClientFeatures, Prediction
+from fastapi import FastAPI
 
-app = FastAPI(title="Credit Scoring API", version="0.1.0")
+from app.model import decide, get_threshold, load_metadata, load_model, predict_proba
+from app.schemas import ClientFeatures, ModelInfo, Prediction
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Chargement au démarrage : erreur immédiate si le modèle est absent,
+    # et pas de latence sur la première requête.
+    load_model()
+    yield
+
+
+app = FastAPI(
+    title="Credit Scoring API",
+    description="Probabilité de défaut d'un client et décision d'octroi (modèle LightGBM).",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 
 @app.get("/health")
@@ -12,11 +28,14 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+@app.get("/model-info", response_model=ModelInfo)
+def model_info() -> dict:
+    meta = load_metadata()
+    return {**meta, "decision_threshold": get_threshold()}
+
+
 @app.post("/predict", response_model=Prediction)
 def predict(client: ClientFeatures) -> Prediction:
-    try:
-        proba = predict_proba(client.features)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    decision = "refusé" if proba >= THRESHOLD else "accordé"
-    return Prediction(probability=proba, decision=decision, threshold=THRESHOLD)
+    proba = float(predict_proba([client.model_dump(by_alias=True)])[0])
+    threshold = get_threshold()
+    return Prediction(probability=proba, decision=decide(proba, threshold), threshold=threshold)

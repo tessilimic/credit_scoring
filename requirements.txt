@@ -1,16 +1,12 @@
 # API
-fastapi
-uvicorn[standard]
-pydantic
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
 
-# Modèle (versions à aligner sur l'environnement d'entraînement)
-pandas
-numpy
-scikit-learn
-imbalanced-learn
-lightgbm
-joblib
-
-# Tests
-pytest
-httpx
+# Modèle : versions identiques à l'environnement d'entraînement
+# (un modèle sérialisé n'est garanti qu'avec les mêmes versions)
+scikit-learn==1.9.1
+lightgbm==4.7.0
+pandas==3.1.1
+numpy==2.4.6
+joblib==1.6.0
