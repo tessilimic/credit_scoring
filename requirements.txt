@@ -1,0 +1,16 @@
+# API
+fastapi
+uvicorn[standard]
+pydantic
+
+# Modèle (versions à aligner sur l'environnement d'entraînement)
+pandas
+numpy
+scikit-learn
+imbalanced-learn
+lightgbm
+joblib
+
+# Tests
+pytest
+httpx
