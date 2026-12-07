@@ -1,0 +1,8 @@
+[run]
+source = app
+# Chemins relatifs : permet de fusionner les mesures faites dans différents jobs de CI
+relative_files = true
+
+[report]
+show_missing = true
+skip_empty = true

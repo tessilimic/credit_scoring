@@ -9,3 +9,8 @@ tests
 scripts
 mlruns
 data
+.github
+*.md
+pytest.ini
+requirements-dev.txt
+deploy

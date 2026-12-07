@@ -26,8 +26,15 @@ models/
   model_metadata.json     variables attendues (ordre, type), seuil, versions des librairies
   input_example.json      clients d'exemple + probabilités de référence (tests)
 notebooks/                exploration et entraînement
-scripts/export_model.py   export du modèle MLflow vers models/
-tests/                    tests unitaires (pytest)
+scripts/
+  export_model.py         export du modèle MLflow vers models/
+  deploy_hf_space.py      déploiement sur le Space Hugging Face (git + LFS)
+deploy/huggingface/       carte (README) du Space Hugging Face
+tests/
+  unit/                   tests unitaires : logique pure, sans HTTP ni inférence
+  integration/            tests d'intégration : API complète en mémoire, avec le vrai modèle
+  e2e/                    tests de bout en bout : API réellement lancée (conteneur, Space)
+.github/workflows/ci.yml  CI/CD GitHub Actions
 ```
 
 ## Installation
@@ -39,7 +46,7 @@ pip install -r requirements-dev.txt
 ```
 
 `requirements.txt` contient les dépendances de l'API seule (utilisées par l'image Docker),
-`requirements-dev.txt` y ajoute les tests et MLflow.
+`requirements-dev.txt` y ajoute les outils de test.
 
 ## Lancer l'API
 
@@ -51,6 +58,7 @@ Documentation interactive (Swagger) : http://127.0.0.1:8000/docs
 
 | Endpoint      | Méthode | Description                                        |
 |---------------|---------|----------------------------------------------------|
+| `/`           | GET     | Redirige vers la documentation (`/docs`)           |
 | `/health`     | GET     | Vérifie que l'API répond                           |
 | `/model-info` | GET     | Modèle, seuil, liste et type des variables         |
 | `/predict`    | POST    | Probabilité de défaut et décision pour un client   |
@@ -74,18 +82,29 @@ Variables d'environnement : `MODEL_PATH`, `MODEL_METADATA_PATH`, `DECISION_THRES
 
 ## Tests
 
-```bash
-pytest
-```
+Trois catégories, dans trois dossiers :
 
-Les tests vérifient notamment que l'API redonne exactement les probabilités calculées par le
-modèle d'origine (enregistré dans MLflow) sur des clients du jeu de validation.
+| Dossier              | Ce qui est testé                                                           | Lancement                                 |
+|----------------------|----------------------------------------------------------------------------|-------------------------------------------|
+| `tests/unit/`        | logique pure : préparation des données, décision, schémas (ni HTTP, ni modèle) | `pytest tests/unit`                    |
+| `tests/integration/` | l'API complète lancée en mémoire, avec le vrai modèle                      | `pytest tests/integration`                |
+| `tests/e2e/`         | une API réellement lancée : conteneur Docker, Space Hugging Face           | `API_URL=http://localhost:8000 pytest tests/e2e` |
+
+Sans `API_URL`, les tests de bout en bout sont ignorés. Les tests vérifient notamment que l'API
+redonne exactement les probabilités calculées par le modèle d'origine (enregistré dans MLflow)
+sur des clients du jeu de validation.
+
+Couverture du code (`app/`), exigée à 85 % minimum en CI :
+
+```bash
+pytest --cov --cov-fail-under=85
+```
 
 ## Mettre à jour le modèle
 
 Après un nouvel entraînement, le notebook enregistre le modèle dans le Model Registry MLflow
 (`pret_a_depenser_scoring`), rattaché au run `lightgbm_final` qui contient le seuil de décision.
-L'exporter ensuite vers `models/` avec l'environnement Python du notebook :
+L'exporter ensuite vers `models/` avec l'environnement Python du notebook (qui contient MLflow) :
 
 ```bash
 python scripts/export_model.py                     # dernière version, serveur MLflow sur http://127.0.0.1:5000
@@ -104,4 +123,54 @@ puis relancer `pytest` pour vérifier le modèle exporté.
 ```bash
 docker build -t credit-scoring .
 docker run -p 8000:8000 credit-scoring
+```
+
+L'image tourne avec un utilisateur non-root et expose un healthcheck sur `/health`.
+Le port d'écoute peut être imposé par la variable `PORT` (8000 par défaut).
+
+## CI/CD (GitHub Actions)
+
+Tout passe par GitHub : le Space Hugging Face n'est jamais modifié à la main.
+
+```
+Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──> build Docker + tests e2e
+                                                                                          │
+Fusion dans main ──────────────────────── (mêmes étapes, puis) ──────────────────────────┴─> Space Hugging Face
+                                                                                             (git push LFS + tests e2e)
+```
+
+Le workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) se déclenche à chaque push
+(toutes branches), à chaque pull request vers `main`, et à la demande (onglet Actions > CI > Run workflow).
+Chaque étape ne démarre que si la précédente a réussi :
+
+1. **Tests unitaires**
+2. **Tests d'intégration** (API en mémoire)
+3. **Couverture** : fusion des mesures des tests unitaires et d'intégration, échec sous 85 %
+   (rapport dans le résumé du run et en artefact HTML)
+4. **Build Docker et tests e2e** : construction de l'image de production, lancement du conteneur,
+   tests de bout en bout contre celui-ci
+5. **Déploiement Hugging Face**, uniquement sur `main` : push sur le Space, attente de son
+   redémarrage, puis tests de bout en bout contre l'API en ligne
+
+Les rapports de tests (JUnit XML) et de couverture sont attachés à chaque run.
+
+## Déploiement sur Hugging Face Spaces
+
+- Space : [tessilimic/credit_scoring](https://huggingface.co/spaces/tessilimic/credit_scoring)
+- API : https://tessilimic-credit-scoring.hf.space (documentation sur `/docs`)
+
+Le Space est de type Docker : Hugging Face construit l'image à partir du `Dockerfile`.
+Le script [scripts/deploy_hf_space.py](scripts/deploy_hf_space.py) clone le dépôt git du Space,
+y remplace le contenu par le nécessaire (`Dockerfile`, `requirements.txt`, `app/`, `models/`)
+et par la carte du Space ([deploy/huggingface/README.md](deploy/huggingface/README.md), dont
+l'en-tête YAML déclare `sdk: docker` et `app_port: 8000`), suit le modèle (`*.joblib`) avec
+**Git LFS**, puis commit et push.
+
+Le déploiement est fait par la CI à chaque fusion sur `main`. Pour le lancer à la main
+(git et git-lfs requis) :
+
+```bash
+export HF_TOKEN=hf_xxx                          # jeton Hugging Face avec droit d'écriture
+python scripts/deploy_hf_space.py --dry-run     # prépare le commit sans le pousser
+python scripts/deploy_hf_space.py --wait        # pousse et attend le redémarrage du Space
 ```
