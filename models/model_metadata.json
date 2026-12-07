@@ -1,0 +1,1853 @@
+{
+  "model_name": "pret_a_depenser_scoring",
+  "model_version": 1,
+  "algorithm": "LightGBM",
+  "mlflow_model_source": "models:/m-d4b135befdd54c4cab4fbe048edfa7a8",
+  "mlflow_run_id": "797c3b406ea8476c948839ec700fc44a",
+  "decision_threshold": 0.51,
+  "cost_fn": 10,
+  "cost_fp": 1,
+  "n_features": 458,
+  "features": [
+    {
+      "name": "NAME_CONTRACT_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "CODE_GENDER",
+      "type": "categorical"
+    },
+    {
+      "name": "FLAG_OWN_CAR",
+      "type": "categorical"
+    },
+    {
+      "name": "FLAG_OWN_REALTY",
+      "type": "categorical"
+    },
+    {
+      "name": "CNT_CHILDREN",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_INCOME_TOTAL",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_ANNUITY",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_GOODS_PRICE",
+      "type": "numeric"
+    },
+    {
+      "name": "NAME_TYPE_SUITE",
+      "type": "categorical"
+    },
+    {
+      "name": "NAME_INCOME_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "NAME_EDUCATION_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "NAME_FAMILY_STATUS",
+      "type": "categorical"
+    },
+    {
+      "name": "NAME_HOUSING_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "REGION_POPULATION_RELATIVE",
+      "type": "numeric"
+    },
+    {
+      "name": "DAYS_BIRTH",
+      "type": "numeric"
+    },
+    {
+      "name": "DAYS_EMPLOYED",
+      "type": "numeric"
+    },
+    {
+      "name": "DAYS_REGISTRATION",
+      "type": "numeric"
+    },
+    {
+      "name": "DAYS_ID_PUBLISH",
+      "type": "numeric"
+    },
+    {
+      "name": "OWN_CAR_AGE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_MOBIL",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_EMP_PHONE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_WORK_PHONE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_CONT_MOBILE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_PHONE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_EMAIL",
+      "type": "numeric"
+    },
+    {
+      "name": "OCCUPATION_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "CNT_FAM_MEMBERS",
+      "type": "numeric"
+    },
+    {
+      "name": "REGION_RATING_CLIENT",
+      "type": "numeric"
+    },
+    {
+      "name": "WEEKDAY_APPR_PROCESS_START",
+      "type": "categorical"
+    },
+    {
+      "name": "HOUR_APPR_PROCESS_START",
+      "type": "numeric"
+    },
+    {
+      "name": "REG_REGION_NOT_LIVE_REGION",
+      "type": "numeric"
+    },
+    {
+      "name": "REG_REGION_NOT_WORK_REGION",
+      "type": "numeric"
+    },
+    {
+      "name": "LIVE_REGION_NOT_WORK_REGION",
+      "type": "numeric"
+    },
+    {
+      "name": "REG_CITY_NOT_LIVE_CITY",
+      "type": "numeric"
+    },
+    {
+      "name": "REG_CITY_NOT_WORK_CITY",
+      "type": "numeric"
+    },
+    {
+      "name": "LIVE_CITY_NOT_WORK_CITY",
+      "type": "numeric"
+    },
+    {
+      "name": "ORGANIZATION_TYPE",
+      "type": "categorical"
+    },
+    {
+      "name": "EXT_SOURCE_1",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_2",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_3",
+      "type": "numeric"
+    },
+    {
+      "name": "APARTMENTS_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "BASEMENTAREA_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "COMMONAREA_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "ENTRANCES_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "LANDAREA_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "LIVINGAREA_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "NONLIVINGAPARTMENTS_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "NONLIVINGAREA_AVG",
+      "type": "numeric"
+    },
+    {
+      "name": "YEARS_BEGINEXPLUATATION_MODE",
+      "type": "numeric"
+    },
+    {
+      "name": "YEARS_BUILD_MODE",
+      "type": "numeric"
+    },
+    {
+      "name": "YEARS_BEGINEXPLUATATION_MEDI",
+      "type": "numeric"
+    },
+    {
+      "name": "ELEVATORS_MEDI",
+      "type": "numeric"
+    },
+    {
+      "name": "FLOORSMAX_MEDI",
+      "type": "numeric"
+    },
+    {
+      "name": "FLOORSMIN_MEDI",
+      "type": "numeric"
+    },
+    {
+      "name": "FONDKAPREMONT_MODE",
+      "type": "categorical"
+    },
+    {
+      "name": "HOUSETYPE_MODE",
+      "type": "categorical"
+    },
+    {
+      "name": "TOTALAREA_MODE",
+      "type": "numeric"
+    },
+    {
+      "name": "WALLSMATERIAL_MODE",
+      "type": "categorical"
+    },
+    {
+      "name": "EMERGENCYSTATE_MODE",
+      "type": "categorical"
+    },
+    {
+      "name": "OBS_30_CNT_SOCIAL_CIRCLE",
+      "type": "numeric"
+    },
+    {
+      "name": "DEF_30_CNT_SOCIAL_CIRCLE",
+      "type": "numeric"
+    },
+    {
+      "name": "DEF_60_CNT_SOCIAL_CIRCLE",
+      "type": "numeric"
+    },
+    {
+      "name": "DAYS_LAST_PHONE_CHANGE",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_2",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_3",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_4",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_5",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_6",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_7",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_8",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_9",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_10",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_11",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_12",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_13",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_14",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_15",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_16",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_17",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_18",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_19",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_20",
+      "type": "numeric"
+    },
+    {
+      "name": "FLAG_DOCUMENT_21",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_HOUR",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_DAY",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_WEEK",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_MON",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_QRT",
+      "type": "numeric"
+    },
+    {
+      "name": "AMT_REQ_CREDIT_BUREAU_YEAR",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_DAY_OVERDUE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_DAY_OVERDUE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_DAY_OVERDUE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_ENDDATE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_ENDDATE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_ENDDATE_FACT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_ENDDATE_FACT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_ENDDATE_FACT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CNT_CREDIT_PROLONG_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CNT_CREDIT_PROLONG_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CNT_CREDIT_PROLONG_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_DEBT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_DEBT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_DEBT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_LIMIT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_LIMIT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_LIMIT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_UPDATE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_UPDATE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DAYS_CREDIT_UPDATE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_ANNUITY_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_AMT_ANNUITY_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_MONTHS_BALANCE_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_MONTHS_BALANCE_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_MONTHS_BALANCE_MAX_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_MONTHS_BALANCE_MAX_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_MONTHS_BALANCE_MAX_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_0_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_0_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_0_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_1_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_1_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_1_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_2_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_2_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_2_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_3_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_3_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_3_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_4_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_4_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_4_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_5_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_5_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_5_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_C_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_C_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_C_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_X_MEAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_X_MEAN_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_STATUS_X_MEAN_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_COUNT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_COUNT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_COUNT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_ACTIVE_BAD DEBT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_ACTIVE_CLOSED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_ACTIVE_SOLD_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_CURRENCY_CURRENCY 2_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_CURRENCY_CURRENCY 3_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_CURRENCY_CURRENCY 4_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_ANOTHER TYPE OF LOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_CAR LOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_CASH LOAN (NON-EARMARKED)_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_CONSUMER CREDIT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_CREDIT CARD_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_INTERBANK CREDIT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_LOAN FOR BUSINESS DEVELOPMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_LOAN FOR PURCHASE OF SHARES (MARGIN LENDING)_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_LOAN FOR THE PURCHASE OF EQUIPMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_LOAN FOR WORKING CAPITAL REPLENISHMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_MICROLOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_MOBILE OPERATOR LOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_MORTGAGE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_REAL ESTATE LOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_CREDIT_TYPE_UNKNOWN TYPE OF LOAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_COUNT",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_ANNUITY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_ANNUITY_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_ANNUITY_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_APPLICATION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_APPLICATION_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_DOWN_PAYMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_DOWN_PAYMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_DOWN_PAYMENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_GOODS_PRICE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_GOODS_PRICE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_AMT_GOODS_PRICE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_HOUR_APPR_PROCESS_START_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_HOUR_APPR_PROCESS_START_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_HOUR_APPR_PROCESS_START_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_LAST_APPL_IN_DAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_LAST_APPL_IN_DAY_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_LAST_APPL_IN_DAY_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_RATE_DOWN_PAYMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_RATE_DOWN_PAYMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_RATE_DOWN_PAYMENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_DECISION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_DECISION_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_SELLERPLACE_AREA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_SELLERPLACE_AREA_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CNT_PAYMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CNT_PAYMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CNT_PAYMENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_FIRST_DRAWING_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_FIRST_DUE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_FIRST_DUE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_LAST_DUE_1ST_VERSION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_LAST_DUE_1ST_VERSION_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_LAST_DUE_1ST_VERSION_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_LAST_DUE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_DAYS_LAST_DUE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_INSURED_ON_APPROVAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_INSURED_ON_APPROVAL_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NFLAG_INSURED_ON_APPROVAL_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_TYPE_CASH LOANS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_TYPE_REVOLVING LOANS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_TYPE_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_FRIDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_MONDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_SATURDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_SUNDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_THURSDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_TUESDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_WEEKDAY_APPR_PROCESS_START_WEDNESDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_FLAG_LAST_APPL_PER_CONTRACT_Y_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUILDING A HOUSE OR AN ANNEX_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUSINESS DEVELOPMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A GARAGE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A HOLIDAY HOME / LAND_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A HOME_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A NEW CAR_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A USED CAR_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_CAR REPAIRS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_EDUCATION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_EVERYDAY EXPENSES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_FURNITURE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_GASIFICATION / WATER SUPPLY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_HOBBY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_JOURNEY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_MEDICINE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_MONEY FOR A THIRD PERSON_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_OTHER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_PAYMENTS ON OTHER LOANS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_PURCHASE OF ELECTRONIC EQUIPMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_REFUSAL TO NAME THE GOAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_REPAIRS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_URGENT NEEDS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_WEDDING / GIFT / HOLIDAY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CASH_LOAN_PURPOSE_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_STATUS_CANCELED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_STATUS_REFUSED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CONTRACT_STATUS_UNUSED OFFER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PAYMENT_TYPE_CASH THROUGH THE BANK_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PAYMENT_TYPE_CASHLESS FROM THE ACCOUNT OF THE EMPLOYER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PAYMENT_TYPE_NON-CASH FROM YOUR ACCOUNT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_HC_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_LIMIT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_SCO_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_SCOFR_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_SYSTEM_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_VERIF_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_XAP_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CODE_REJECT_REASON_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_CHILDREN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_FAMILY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_GROUP OF PEOPLE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_OTHER_A_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_OTHER_B_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_SPOUSE, PARTNER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_UNACCOMPANIED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_TYPE_SUITE_NAN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CLIENT_TYPE_NEW_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CLIENT_TYPE_REFRESHED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CLIENT_TYPE_REPEATER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_CLIENT_TYPE_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_ADDITIONAL SERVICE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_ANIMALS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_AUDIO/VIDEO_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_AUTO ACCESSORIES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_CLOTHING AND ACCESSORIES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_COMPUTERS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_CONSTRUCTION MATERIALS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_CONSUMER ELECTRONICS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_DIRECT SALES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_EDUCATION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_FITNESS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_FURNITURE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_GARDENING_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_HOMEWARES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_INSURANCE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_JEWELRY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_MEDICAL SUPPLIES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_MEDICINE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_MOBILE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_OFFICE APPLIANCES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_OTHER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_PHOTO / CINEMA EQUIPMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_SPORT AND LEISURE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_TOURISM_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_VEHICLES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_GOODS_CATEGORY_WEAPON_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PORTFOLIO_CARDS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PORTFOLIO_CASH_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PORTFOLIO_POS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PORTFOLIO_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PRODUCT_TYPE_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PRODUCT_TYPE_WALK-IN_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_PRODUCT_TYPE_X-SELL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_AP+ (CASH LOAN)_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_CAR DEALER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_CHANNEL OF CORPORATE SALES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_CONTACT CENTER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_COUNTRY-WIDE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_CREDIT AND CASH OFFICES_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_REGIONAL / LOCAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_CHANNEL_TYPE_STONE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_AUTO TECHNOLOGY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_CLOTHING_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_CONNECTIVITY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_CONSTRUCTION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_CONSUMER ELECTRONICS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_FURNITURE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_INDUSTRY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_JEWELRY_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_MLM PARTNERS_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_TOURISM_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_SELLER_INDUSTRY_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_YIELD_GROUP_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_YIELD_GROUP_HIGH_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_YIELD_GROUP_LOW_ACTION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_YIELD_GROUP_LOW_NORMAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NAME_YIELD_GROUP_MIDDLE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CARD STREET_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CARD X-SELL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH STREET: HIGH_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH STREET: LOW_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH STREET: MIDDLE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH X-SELL: HIGH_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH X-SELL: LOW_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_CASH X-SELL: MIDDLE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS HOUSEHOLD WITH INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS HOUSEHOLD WITHOUT INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS INDUSTRY WITH INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS INDUSTRY WITHOUT INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS MOBILE WITH INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS MOBILE WITHOUT INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS OTHER WITH INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_PRODUCT_COMBINATION_POS OTHERS WITHOUT INTEREST_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_COUNT",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_MONTHS_BALANCE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_MONTHS_BALANCE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_CNT_INSTALMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_CNT_INSTALMENT_FUTURE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_CNT_INSTALMENT_FUTURE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_CNT_INSTALMENT_FUTURE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_SK_DPD_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_SK_DPD_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_SK_DPD_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_SK_DPD_DEF_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_SK_DPD_DEF_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_ACTIVE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_AMORTIZED DEBT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_CANCELED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_COMPLETED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_DEMAND_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_RETURNED TO THE STORE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_SIGNED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_NAME_CONTRACT_STATUS_XNA_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_COUNT",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_MONTHS_BALANCE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_BALANCE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_BALANCE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_CREDIT_LIMIT_ACTUAL_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_ATM_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_ATM_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_ATM_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_OTHER_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_POS_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_POS_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_DRAWINGS_POS_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_INST_MIN_REGULARITY_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_PAYMENT_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_PAYMENT_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_PAYMENT_TOTAL_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_AMT_RECIVABLE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_ATM_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_ATM_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_ATM_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_OTHER_CURRENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_OTHER_CURRENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_DRAWINGS_POS_CURRENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_INSTALMENT_MATURE_CUM_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_CNT_INSTALMENT_MATURE_CUM_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_SK_DPD_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_SK_DPD_DEF_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_SK_DPD_DEF_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_ACTIVE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_COMPLETED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_DEMAND_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_REFUSED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_SENT PROPOSAL_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_NAME_CONTRACT_STATUS_SIGNED_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_VERSION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_VERSION_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_VERSION_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_NUMBER_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_NUMBER_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_NUM_INSTALMENT_NUMBER_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_DAYS_INSTALMENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_DAYS_ENTRY_PAYMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_DAYS_ENTRY_PAYMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_AMT_INSTALMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_AMT_INSTALMENT_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_AMT_PAYMENT_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_AMT_PAYMENT_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_COUNT",
+      "type": "numeric"
+    },
+    {
+      "name": "CREDIT_INCOME_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "ANNUITY_INCOME_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "CREDIT_TERM",
+      "type": "numeric"
+    },
+    {
+      "name": "GOODS_CREDIT_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_MIN",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_MAX",
+      "type": "numeric"
+    },
+    {
+      "name": "EXT_SOURCE_NB_NAN",
+      "type": "numeric"
+    },
+    {
+      "name": "NB_DOCUMENTS",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DEBT_TOTAL",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DEBT_INCOME_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_DEBT_CREDIT_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_NB_ACTIFS",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_OVERDUE_FLAG",
+      "type": "numeric"
+    },
+    {
+      "name": "BUREAU_BB_PART_RETARD",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_NB_REFUS",
+      "type": "numeric"
+    },
+    {
+      "name": "PREV_APP_CREDIT_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "CREDIT_VS_PREV_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_RETARD_MOYEN_JOURS",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_IMPAYE_MOYEN",
+      "type": "numeric"
+    },
+    {
+      "name": "INST_PAYMENT_RATIO",
+      "type": "numeric"
+    },
+    {
+      "name": "POS_DPD_FLAG",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_UTILISATION_MEAN",
+      "type": "numeric"
+    },
+    {
+      "name": "CC_DPD_FLAG",
+      "type": "numeric"
+    }
+  ],
+  "versions": {
+    "python": "3.11.4",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0"
+  }
+}

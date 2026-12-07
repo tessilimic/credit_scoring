@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Tests
+pytest==9.2.0
+httpx==0.29.0
+
+# Export du modèle depuis MLflow (scripts/export_model.py)
+mlflow==3.18.0
