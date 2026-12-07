@@ -13,3 +13,4 @@ data
 *.md
 pytest.ini
 requirements-dev.txt
+deploy

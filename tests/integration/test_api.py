@@ -1,7 +1,5 @@
-"""Tests d'intégration : requêtes HTTP sur l'API complète, avec le vrai modèle."""
+"""Tests d'intégration : requêtes HTTP sur l'API complète (en mémoire), avec le vrai modèle."""
 import pytest
-
-from tests.integration.conftest import distant
 
 
 def test_health(client):
@@ -64,12 +62,17 @@ def test_predict_json_invalide_rejete(client):
     assert response.status_code == 422
 
 
+def test_racine_redirige_vers_la_documentation(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code in (302, 307)
+    assert response.headers["location"].endswith("/docs")
+
+
 def test_documentation_disponible(client):
     assert client.get("/docs").status_code == 200
     assert client.get("/openapi.json").status_code == 200
 
 
-@distant
 def test_seuil_surcharge_par_variable_d_environnement(client, examples, monkeypatch):
     monkeypatch.setenv("DECISION_THRESHOLD", "0.99")
     resultat = client.post("/predict", json=examples["clients"][0]).json()

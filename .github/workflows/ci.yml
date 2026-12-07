@@ -1,24 +1,28 @@
 # CI/CD de l'API de credit scoring
 #
-#   tests unitaires ──> tests d'intégration ──> build + test de l'image Docker ──> publication (main uniquement)
+#   Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──> build Docker + tests e2e
+#                                                                                              │
+#   Fusion dans main ─────────────────────────────── (mêmes étapes, puis) ────────────────────┴─> Space Hugging Face
+#                                                                                                 (git push LFS + tests e2e)
 #
-# - Sur une pull request vers main : tests, puis construction de l'image et tests
-#   d'intégration rejoués contre le conteneur. Rien n'est publié.
-# - Sur un push sur main (PR fusionnée) : mêmes étapes, puis publication de l'image
-#   sur GitHub Container Registry (ghcr.io).
+# - À chaque push (toute branche) et à chaque pull request vers main : tests, couverture,
+#   construction de l'image Docker et tests de bout en bout contre le conteneur. Rien n'est déployé.
+# - Sur main uniquement (PR fusionnée) : déploiement sur le Space Hugging Face, puis tests
+#   de bout en bout rejoués contre l'API en ligne.
 name: CI
 
 on:
-  pull_request:
-    branches: [main]
   push:
+    branches: ["**"]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
-# Un nouveau push sur la même branche annule le run précédent, devenu inutile
+# Hors main, un nouveau push annule le run précédent de la même branche, devenu inutile.
+# Sur main, les runs s'enchaînent sans s'annuler (un déploiement n'est jamais interrompu).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -26,11 +30,15 @@ permissions:
 env:
   PYTHON_VERSION: "3.11"
   IMAGE_NAME: credit-scoring-api
+  HF_SPACE_ID: tessilimic/credit_scoring
+  COVERAGE_MIN: 85
 
 jobs:
   unit-tests:
     name: Tests unitaires
     runs-on: ubuntu-latest
+    env:
+      COVERAGE_FILE: .coverage.unit
     steps:
       - uses: actions/checkout@v5
 
@@ -44,7 +52,14 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Lancer les tests unitaires
-        run: pytest tests/unit --junitxml=reports/unit.xml
+        run: pytest tests/unit --cov --cov-report= --junitxml=reports/unit.xml
+
+      - name: Conserver la mesure de couverture
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: .coverage.unit
+          include-hidden-files: true
 
       - name: Publier le rapport de tests
         if: always()
@@ -57,6 +72,8 @@ jobs:
     name: Tests d'intégration
     needs: unit-tests
     runs-on: ubuntu-latest
+    env:
+      COVERAGE_FILE: .coverage.integration
     steps:
       - uses: actions/checkout@v5
 
@@ -70,7 +87,14 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Lancer les tests d'intégration (API en mémoire)
-        run: pytest tests/integration --junitxml=reports/integration.xml
+        run: pytest tests/integration --cov --cov-report= --junitxml=reports/integration.xml
+
+      - name: Conserver la mesure de couverture
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-integration
+          path: .coverage.integration
+          include-hidden-files: true
 
       - name: Publier le rapport de tests
         if: always()
@@ -79,16 +103,52 @@ jobs:
           name: rapport-tests-integration
           path: reports/integration.xml
 
-  docker:
-    name: Build et test de l'image Docker
+  coverage:
+    name: Couverture ≥ 85 %
     needs: integration-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer coverage
+        run: pip install -r requirements-dev.txt
+
+      - name: Récupérer les mesures des tests unitaires et d'intégration
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+
+      - name: Fusionner et vérifier le seuil
+        run: |
+          coverage combine
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+          coverage html
+          coverage report --fail-under=${{ env.COVERAGE_MIN }}
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: htmlcov/
+
+  docker:
+    name: Build Docker et tests e2e
+    needs: coverage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Construire l'image
+      - name: Construire l'image de production
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -115,10 +175,10 @@ jobs:
       - name: Installer les dépendances de test
         run: pip install -r requirements-dev.txt
 
-      - name: Rejouer les tests d'intégration contre le conteneur
+      - name: Tests de bout en bout contre le conteneur
         env:
           API_URL: http://localhost:8000
-        run: pytest tests/integration --junitxml=reports/docker.xml
+        run: pytest tests/e2e --junitxml=reports/e2e-docker.xml
 
       - name: Logs du conteneur
         if: always()
@@ -128,43 +188,47 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rapport-tests-docker
-          path: reports/docker.xml
+          name: rapport-tests-e2e-docker
+          path: reports/e2e-docker.xml
 
-  publish:
-    name: Publication de l'image (ghcr.io)
+  deploy:
+    name: Déploiement Hugging Face
     needs: docker
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+    environment:
+      name: huggingface
+      url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v5
 
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Connexion à GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: actions/setup-python@v6
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
 
-      - name: Tags de l'image
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest
-            type=sha
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
 
-      - name: Construire et publier l'image
-        uses: docker/build-push-action@v6
+      - name: Installer Git LFS
+        run: git lfs install
+
+      - name: Pousser sur le Space (git + LFS) et attendre son démarrage
+        id: deploy
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_USERNAME: tessilimic
+        run: python scripts/deploy_hf_space.py --wait
+
+      - name: Tests de bout en bout contre l'API en ligne
+        env:
+          API_URL: ${{ steps.deploy.outputs.url }}
+        run: pytest tests/e2e --junitxml=reports/e2e-space.xml
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha          # réutilise les couches construites par le job docker
+          name: rapport-tests-e2e-space
+          path: reports/e2e-space.xml

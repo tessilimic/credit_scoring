@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.model import decide, get_threshold, load_metadata, load_model, predict_proba
 from app.schemas import ClientFeatures, ModelInfo, Prediction
@@ -21,6 +22,12 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+@app.get("/", include_in_schema=False)
+def racine() -> RedirectResponse:
+    """La page d'accueil (ex. celle du Space Hugging Face) mène à la documentation interactive."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")
