@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from app.config import get_settings
 from app.journal import Appel, configurer_logs, get_journal, journaliser, json_valide, logger
 from app.model import get_threshold, load_metadata, load_model, score
-from app.monitoring import Rapport, load_reference_profile, rapport, surveiller
+from app.monitoring import Rapport, load_reference_profile, rapport, seuils_configures, surveiller
 from app.schemas import CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures, ModelInfo, Prediction
 from app.securite import proteger_les_pages, verifier_cle_api
 from app.ui import construire_interface
@@ -159,7 +159,7 @@ def monitoring(hours: float = Query(24, gt=0, le=24 * 90, description="Période 
     journal = get_journal()
     if journal is None:
         raise HTTPException(status_code=503, detail="Journalisation désactivée (LOG_ENABLED=false)")
-    return rapport(journal, hours, load_reference_profile())
+    return rapport(journal, hours, load_reference_profile(), seuils_configures())
 
 
 # Interface web, servie par la même application (même conteneur, même port)

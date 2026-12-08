@@ -13,3 +13,6 @@ pydantic-settings==2.16.4
 
 # Tests (tests/rapport_evidently)
 pytest==9.2.0
+
+# Figures de l'étude de dérive (scripts/drift_study.py, docs/etude_derive.md)
+matplotlib==3.11.2

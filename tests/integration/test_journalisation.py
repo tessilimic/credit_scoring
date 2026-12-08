@@ -146,12 +146,13 @@ def test_monitoring_compte_les_appels(client, examples):
     ops = rapport["operations"]
     assert (ops["n_calls"], ops["n_ok"], ops["n_invalid"], ops["n_errors"]) == (6, 5, 1, 0)
     assert ops["latency_ms"]["n"] == 5 and ops["latency_ms"]["p95"] > 0
-    assert "5 prédictions" in rapport["drift"]["reason"]
+    assert "5 prédictions" in rapport["drift"]["reason"] and "500 nécessaires" in rapport["drift"]["reason"]
 
 
-def test_monitoring_detecte_une_derive(client, examples):
+def test_monitoring_detecte_une_derive(client, examples, monkeypatch):
     """Des clients dont les scores externes sont tous très bas : dérive forte d'une variable
-    clé du modèle, et des probabilités prédites."""
+    clé du modèle, et des probabilités prédites. (Minimum abaissé à 50 prédictions pour la durée du test.)"""
+    monkeypatch.setenv("MONITORING_MIN_PREDICTIONS", "50")
     for i in range(60):
         features = {**examples["clients"][i % 5], "EXT_SOURCE_1": 0.02, "EXT_SOURCE_2": 0.03, "EXT_SOURCE_3": 0.02,
                     "EXT_SOURCE_MEAN": 0.0233, "EXT_SOURCE_MIN": 0.02, "EXT_SOURCE_MAX": 0.03}

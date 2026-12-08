@@ -113,6 +113,23 @@ def fe_post_agregation(df):
 
 
 def preparer(dossier: Path, variables: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
+    df = preparer_application(dossier, "application_train.csv", agregats(dossier))
+    X, y = df[variables], df["TARGET"]
+    X_train, X_holdout, y_train, y_holdout = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+    return X_train, X_holdout, y_train, y_holdout
+
+
+def preparer_application(dossier: Path, fichier: str, aggs: list[pd.DataFrame]) -> pd.DataFrame:
+    """Une table de demandes (application_train.csv ou application_test.csv), enrichie des agrégats
+    des tables secondaires et du feature engineering, comme dans le notebook."""
+    df = pd.read_csv(dossier / fichier)
+    for agg in aggs:
+        df = df.merge(agg, left_on="SK_ID_CURR", right_index=True, how="left")
+    return fe_post_agregation(df)
+
+
+def agregats(dossier: Path) -> list[pd.DataFrame]:
+    """Agrégats par client des tables secondaires (bureau, demandes précédentes, POS, cartes, échéances)."""
     lire = lambda nom: pd.read_csv(dossier / nom)  # noqa: E731
     print("Lecture et agrégation des tables (quelques minutes)...", flush=True)
     previous = lire("previous_application.csv")
@@ -130,15 +147,7 @@ def preparer(dossier: Path, variables: list[str]) -> tuple[pd.DataFrame, pd.Data
     for fichier, prefixe in [("POS_CASH_balance.csv", "POS"), ("credit_card_balance.csv", "CC"),
                              ("installments_payments.csv", "INST")]:
         aggs.append(agreger(lire(fichier), "SK_ID_CURR", prefixe, a_exclure=["SK_ID_PREV"]))
-
-    df = lire("application_train.csv")
-    for agg in aggs:
-        df = df.merge(agg, left_on="SK_ID_CURR", right_index=True, how="left")
-    df = fe_post_agregation(df)
-
-    X, y = df[variables], df["TARGET"]
-    X_train, X_holdout, y_train, y_holdout = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
-    return X_train, X_holdout, y_train, y_holdout
+    return aggs
 
 
 # ---------- Profil ----------

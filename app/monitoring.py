@@ -150,7 +150,9 @@ class Seuils(BaseModel):
     """Seuils d'alerte."""
     psi_modere: float = 0.1
     psi_fort: float = 0.25
-    nb_min_predictions: int = Field(50, description="en dessous, la dérive n'est pas évaluée (PSI trop instable)")
+    nb_min_predictions: int = Field(500, description=(
+        "en dessous, la dérive n'est pas évaluée : sur 458 variables, le PSI d'un petit échantillon signale de "
+        "fausses dérives (90 en moyenne sur 50 prédictions sans dérive, 0 à partir de 500 ; docs/etude_derive.md)"))
     nb_variables_importantes: int = Field(20, description="variables les plus importantes du modèle, surveillées en priorité")
     part_max_variables_en_derive: float = 0.10
     ecart_max_taux_refus: float = 0.10
@@ -290,7 +292,18 @@ def analyser_derive(appels: list[dict], profil: ProfilReference | None, seuils: 
         return AnalyseDerive(available=False, n_predictions=n, reason=(
             f"{n} prédictions sur la période, {seuils.nb_min_predictions} nécessaires pour évaluer la dérive")), []
 
-    donnees = pd.DataFrame([a["inputs"] for a in reussis]).reindex(columns=list(profil.features))
+    donnees = pd.DataFrame([a["inputs"] for a in reussis])
+    probas = [a["probability"] for a in reussis if a["probability"] is not None]
+    analyse, alertes, _ = mesurer_derive(donnees, probas, profil, seuils)
+    return analyse, alertes
+
+
+def mesurer_derive(donnees: pd.DataFrame, probas, profil: ProfilReference, seuils: Seuils
+                   ) -> tuple[AnalyseDerive, list[Alerte], list[DeriveVariable]]:
+    """Dérive d'un lot de clients (une ligne par client, une colonne par variable ; absente = manquante)
+    et de leurs probabilités prédites. Renvoie aussi la dérive de chaque variable, triée par PSI."""
+    n = len(donnees)
+    donnees = donnees.reindex(columns=list(profil.features))
     derives = []
     for nom, ref in profil.features.items():
         courant = repartition(donnees[nom].astype(object).where(donnees[nom].notna(), None), ref)
@@ -302,10 +315,9 @@ def analyser_derive(appels: list[dict], profil: ProfilReference | None, seuils: 
     fortes = [d for d in derives if d.level == "fort"]
     moderees = [d for d in derives if d.level == "modere"]
 
-    probas = [a["probability"] for a in reussis if a["probability"] is not None]
+    probas = np.asarray(list(probas), dtype="float64")
     psi_proba = psi(profil.probability.proportions, repartition(probas, profil.probability))
-    seuil_decision = profil.decision_threshold
-    taux_refus = float(np.mean([p >= seuil_decision for p in probas]))
+    taux_refus = float(np.mean(probas >= profil.decision_threshold))
     analyse = AnalyseDerive(
         available=True, n_predictions=n, n_features_moderate_drift=len(moderees),
         n_features_strong_drift=len(fortes), features=[d for d in derives if d.level != "stable"][:15],
@@ -333,7 +345,7 @@ def analyser_derive(appels: list[dict], profil: ProfilReference | None, seuils: 
     if abs(taux_refus - profil.refusal_rate) > seuils.ecart_max_taux_refus:
         alertes.append(Alerte(kind="prediction_drift", severity="warning", message=(
             f"Taux de refus de {taux_refus:.1%} contre {profil.refusal_rate:.1%} sur les données de référence")))
-    return analyse, alertes
+    return analyse, alertes, derives
 
 
 def analyser(appels: list[dict], appels_precedents: list[dict], profil: ProfilReference | None,
@@ -360,12 +372,17 @@ def rapport(journal: Journal, heures: float, profil: ProfilReference | None = No
 
 # ---------- Surveillance périodique (tâche de fond de l'API) ----------
 
+def seuils_configures() -> Seuils:
+    """Seuils d'alerte, avec le minimum de prédictions de la configuration (MONITORING_MIN_PREDICTIONS)."""
+    return Seuils(nb_min_predictions=get_settings().monitoring_min_predictions)
+
+
 def verifier() -> Rapport | None:
     """Analyse la fenêtre configurée et écrit les alertes dans les logs."""
     journal = get_journal()
     if journal is None:
         return None
-    resultat = rapport(journal, get_settings().monitoring_window_h, load_reference_profile())
+    resultat = rapport(journal, get_settings().monitoring_window_h, load_reference_profile(), seuils_configures())
     for alerte in resultat.alerts:
         niveau = logging.ERROR if alerte.severity == "critical" else logging.WARNING
         logger.log(niveau, alerte.message, extra={"champs": {"event": "alert", **alerte.model_dump()}})
@@ -418,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
     if not chemin.exists():
         print(f"Journal introuvable : {chemin}", file=sys.stderr)
         return 2
-    resultat = rapport(Journal(chemin), args.hours, load_reference_profile())
+    resultat = rapport(Journal(chemin), args.hours, load_reference_profile(), seuils_configures())
     print(afficher(resultat))
     if args.json:
         args.json.write_text(json.dumps(resultat.model_dump(mode="json"), indent=2, ensure_ascii=False), encoding="utf-8")

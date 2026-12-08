@@ -59,6 +59,7 @@ def test_pas_de_derive_sur_des_donnees_semblables(reference, profil, tmp_path, c
     texte = capsys.readouterr().out
     assert code == 0
     assert "Dérive du jeu de données : non" in texte and "Dérive des probabilités prédites : non" in texte
+    assert "Test de dérive : Kolmogorov-Smirnov / khi-deux (choisi selon le volume)" in texte
     assert "300 prédictions" in texte and "1000 clients" in texte
     html = sortie.read_text(encoding="utf-8")
     assert html.lstrip().lower().startswith("<!doctype html>") and len(html) > 10_000
@@ -88,6 +89,20 @@ def test_methode_imposee_et_export_json(reference, profil, tmp_path):
     contenu = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     methodes = {m["config"].get("method") for m in contenu["metrics"] if m["config"]["type"].endswith(":ValueDrift")}
     assert methodes == {"psi"}
+
+
+@pytest.mark.parametrize("methode, n, attendu", [("auto", 999, "tests"), ("auto", 1000, "psi"),
+                                                ("tests", 50_000, "tests"), ("wasserstein", 10, "wasserstein")])
+def test_choix_du_test_selon_le_volume(methode, n, attendu):
+    assert rapport.methode_retenue(methode, n) == attendu
+
+
+def test_gros_volume_analyse_au_psi(reference, profil, tmp_path, capsys):
+    db = _journal(tmp_path / "j.db", profil, n=1200)
+    code, _ = _lancer(reference, db, tmp_path)
+    texte = capsys.readouterr().out
+    assert "Test de dérive : psi (choisi selon le volume)" in texte
+    assert "Dérive du jeu de données : non" in texte and code == 0
 
 
 def test_resume_par_variable(reference, profil, tmp_path):

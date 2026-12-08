@@ -36,13 +36,16 @@ models/
   feature_descriptions.json  description de chaque variable (affichée dans Swagger)
   reference_profile.json  distributions des données d'entraînement (détection de la dérive)
 logs/predictions.db       journal des prédictions (créé au lancement, non versionné)
-data/reference_sample.csv.gz  échantillon de référence du rapport Evidently (local, non versionné)
+data/                     échantillon de référence, production simulée (local, non versionné)
+docs/etude_derive.md      étude de dérive des données et points de vigilance (figures dans docs/etude_derive/)
 notebooks/                exploration et entraînement
 scripts/
   export_model.py         export du modèle MLflow vers models/
   build_feature_descriptions.py  génération de models/feature_descriptions.json
   build_reference_profile.py     génération de models/reference_profile.json (et de l'échantillon Evidently)
   evidently_report.py            rapport HTML de dérive Evidently (environnement séparé)
+  simulate_production.py         production simulée à partir de application_test.csv (étude de dérive)
+  drift_study.py                 étude de dérive : mesures, figures de docs/etude_derive.md (environnement séparé)
   deploy_hf_space.py      déploiement sur le Space Hugging Face (git + LFS)
 deploy/huggingface/       carte (README) du Space Hugging Face
 tests/
@@ -131,6 +134,7 @@ Chaque variable est décrite dans Swagger (`/docs`), d'après la documentation o
 | `REFERENCE_PROFILE_PATH`      | `models/reference_profile.json`    | facultatif (sans lui, pas d'analyse de dérive) |
 | `MONITORING_INTERVAL_S`       | `300`                              | secondes, ≥ 0 (0 : analyse périodique désactivée) |
 | `MONITORING_WINDOW_H`         | `24`                               | heures, > 0                   |
+| `MONITORING_MIN_PREDICTIONS`  | `500`                              | ≥ 1 ; prédictions minimum pour évaluer la dérive |
 | `API_KEY`                     | non défini (endpoints ouverts)     | 16 caractères minimum         |
 | `UI_USERNAME`                 | `admin`                            | non vide                      |
 | `UI_PASSWORD`                 | non défini (pages ouvertes)        | 12 caractères minimum         |
@@ -199,7 +203,8 @@ sqlite3 logs/predictions.db "SELECT timestamp, status, probability, decision, la
   l'entraînement (ou les modalités), plus une case « valeur manquante ». Une hausse des valeurs
   manquantes est donc aussi détectée. Lecture : PSI < 0,1 stable, 0,1 à 0,25 dérive modérée, > 0,25 dérive forte.
   Alerte critique si une des 20 variables les plus importantes du modèle (gain LightGBM) dérive fortement,
-  ou plus de 10 % des variables. Au moins 50 prédictions sont nécessaires pour que le PSI soit fiable.
+  ou plus de 10 % des variables. Au moins 500 prédictions sur la période sont nécessaires
+  (`MONITORING_MIN_PREDICTIONS`) : en dessous, le PSI signale de fausses dérives (voir l'étude ci-dessous).
 - **Dérive des prédictions** : PSI des probabilités prédites par rapport à celles du jeu de validation
   du notebook, et écart du taux de refus (29,5 % en référence ; alerte au-delà de 10 points).
 - **Problèmes opérationnels** : taux d'erreurs serveur (alerte critique au-delà de 1 %), taux de demandes
@@ -235,10 +240,11 @@ variable, valeurs manquantes, statistiques descriptives.
   probabilité prédite, écrit par `scripts/build_reference_profile.py`. Ce sont des données individuelles :
   le fichier reste en local (non versionné, ni dans l'image, ni sur le Space).
 - Variables : les 30 plus importantes du modèle (`--features 0` : toutes), plus la probabilité prédite.
-- Tests : Kolmogorov-Smirnov (numériques) et khi-deux (catégorielles), au seuil de 5 %. Ils tiennent
-  compte de la taille des échantillons ; les distances qu'Evidently choisit par défaut au-delà de 1 000
-  lignes de référence (Wasserstein, seuil fixe 0,1) signalent de fausses dérives sur quelques centaines
-  de prédictions. Autre test : `--method psi`, `--method wasserstein`...
+- Test choisi selon le volume (`--method auto`, défaut) : sous 1 000 prédictions, Kolmogorov-Smirnov
+  (numériques) et khi-deux (catégorielles) au seuil de 5 %, qui tiennent compte de la taille de
+  l'échantillon ; au-delà, PSI (seuil 0,1), car sur de gros volumes les tests statistiques signalent
+  la moindre différence. Autres choix : `--method tests`, `--method psi`, `--method wasserstein`...
+- `--current fichier.csv` : analyse un fichier de clients au lieu du journal (ex. la production simulée).
 - Une variable jamais transmise en production ne peut pas être testée par Evidently : elle est signalée à part.
 
 Evidently 0.7 n'est pas compatible avec pandas 3, imposé à l'API par le modèle : le rapport s'exécute
@@ -253,6 +259,18 @@ python -m venv .venv-monitoring
 
 Code retour 1 si la dérive du jeu de données est détectée (au moins 50 % des variables en dérive,
 `--drift-share`), 2 si le journal ou l'échantillon manque ou s'il y a moins de 50 prédictions.
+
+### Étude de dérive
+
+[docs/etude_derive.md](docs/etude_derive.md) présente l'étude de dérive menée sur une production
+simulée (les 48 744 clients de `application_test.csv`, préparés et notés comme par l'API) : variables qui
+dérivent et pourquoi, stabilité des scores, fiabilité des tests selon le volume, points de vigilance.
+Elle a fixé le minimum de 500 prédictions et le choix automatique du test Evidently.
+
+```bash
+python scripts/simulate_production.py <dossier des CSV Home Credit>   # .venv de l'API
+.venv-monitoring\Scripts\python scripts/drift_study.py              # figures et résultats -> docs/etude_derive/
+```
 
 **Limites** : le journal contient des données personnelles (entrées des clients) : il n'est pas versionné,
 pas copié dans l'image Docker, et n'est jamais renvoyé par l'API ; une durée de conservation est à

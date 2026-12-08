@@ -207,7 +207,7 @@ def test_derive_sans_profil():
 
 def test_derive_avec_trop_peu_de_predictions(profil):
     derive, alertes = analyser_derive(_appels_selon_reference(profil, 10), profil, Seuils())
-    assert not derive.available and derive.n_predictions == 10 and "50 nécessaires" in derive.reason
+    assert not derive.available and derive.n_predictions == 10 and "500 nécessaires" in derive.reason
     assert alertes == []
 
 
@@ -220,9 +220,33 @@ def test_pas_de_derive_sur_des_clients_semblables_aux_donnees_d_entrainement(pro
     assert alertes == []
 
 
+@pytest.mark.parametrize("n", [500, 2000])
+def test_pas_de_fausse_alerte_a_partir_du_minimum_de_predictions(profil, n):
+    """Étude de dérive (docs/etude_derive.md) : sur 458 variables, le PSI d'un petit échantillon sans
+    dérive signale de fausses dérives fortes ; à partir de 500 prédictions, plus aucune."""
+    derive, alertes = analyser_derive(_appels_selon_reference(profil, n, seed=3), profil, Seuils())
+    assert derive.available and derive.n_features_strong_drift == 0
+    assert not [a for a in alertes if a.kind == "data_drift"]
+
+
+def test_petit_echantillon_sans_derive_donnerait_de_fausses_alertes(profil):
+    """Pourquoi le minimum existe : 50 prédictions sans dérive, analysées quand même."""
+    derive, _ = analyser_derive(_appels_selon_reference(profil, 50, seed=3), profil, Seuils(nb_min_predictions=1))
+    assert derive.n_features_strong_drift > 10
+
+
+def test_minimum_de_predictions_configurable(monkeypatch):
+    from app.monitoring import seuils_configures
+    assert seuils_configures().nb_min_predictions == 500
+    monkeypatch.setenv("MONITORING_MIN_PREDICTIONS", "50")
+    from app.config import get_settings
+    get_settings.cache_clear()
+    assert seuils_configures().nb_min_predictions == 50
+
+
 def test_derive_forte_d_une_variable_importante(profil):
     """Scores externes tous très bas (ex. changement de fournisseur) : alerte critique."""
-    appels = _appels_selon_reference(profil, 300, modifs={"EXT_SOURCE_MEAN": 0.05, "EXT_SOURCE_MIN": 0.02})
+    appels = _appels_selon_reference(profil, 600, modifs={"EXT_SOURCE_MEAN": 0.05, "EXT_SOURCE_MIN": 0.02})
     derive, alertes = analyser_derive(appels, profil, Seuils())
     en_derive = {d.feature: d for d in derive.features}
     assert en_derive["EXT_SOURCE_MEAN"].level == "fort" and en_derive["EXT_SOURCE_MEAN"].psi > 1
@@ -235,7 +259,7 @@ def test_derive_d_une_variable_secondaire_seulement(profil):
     secondaire = min(profil.features, key=lambda v: profil.features[v].importance
                      if profil.features[v].type == "numeric" and profil.features[v].edges else 1e9)
     valeur = profil.features[secondaire].edges[0] - 1
-    derive, alertes = analyser_derive(_appels_selon_reference(profil, 300, modifs={secondaire: valeur}),
+    derive, alertes = analyser_derive(_appels_selon_reference(profil, 600, modifs={secondaire: valeur}),
                                       profil, Seuils())
     assert [d.feature for d in derive.features if d.level == "fort"] == [secondaire]
     assert [(a.kind, a.severity) for a in alertes] == [("data_drift", "warning")]
@@ -243,7 +267,7 @@ def test_derive_d_une_variable_secondaire_seulement(profil):
 
 def test_hausse_des_valeurs_manquantes_detectee(profil):
     """EXT_SOURCE_3 n'est plus transmis : la case « manquant » se remplit."""
-    appels = _appels_selon_reference(profil, 300, modifs={"EXT_SOURCE_3": None})
+    appels = _appels_selon_reference(profil, 600, modifs={"EXT_SOURCE_3": None})
     derive, _ = analyser_derive(appels, profil, Seuils())
     ext3 = next(d for d in derive.features if d.feature == "EXT_SOURCE_3")
     assert ext3.missing_current == 1.0 and ext3.missing_reference == pytest.approx(0.198, abs=0.01)
@@ -251,7 +275,7 @@ def test_hausse_des_valeurs_manquantes_detectee(profil):
 
 
 def test_derive_des_probabilites_et_du_taux_de_refus(profil):
-    appels = _appels_selon_reference(profil, 300)
+    appels = _appels_selon_reference(profil, 600)
     for a in appels:
         a["probability"] = 0.9
     derive, alertes = analyser_derive(appels, profil, Seuils())
@@ -355,7 +379,7 @@ def test_cli_rapport_sans_alerte(tmp_path, capsys):
 
 def test_cli_code_retour_1_si_alerte_critique(tmp_path, capsys, profil):
     journal = Journal(tmp_path / "j.db")
-    lignes = _appels_selon_reference(profil, 100, modifs={"EXT_SOURCE_MEAN": 0.05})
+    lignes = _appels_selon_reference(profil, 600, modifs={"EXT_SOURCE_MEAN": 0.05})
     for ligne in lignes:
         journal.enregistrer(Appel(source="api", endpoint="/predict", status="ok", latency_ms=10,
                                   inputs=ligne["inputs"], probability=ligne["probability"]))

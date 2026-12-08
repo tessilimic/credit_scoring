@@ -1,0 +1,4378 @@
+{
+ "n_reference_profile": 246008,
+ "n_reference_sample": 20000,
+ "n_production": 48744,
+ "production": {
+  "available": true,
+  "reason": null,
+  "n_predictions": 48744,
+  "n_features_moderate_drift": 4,
+  "n_features_strong_drift": 38,
+  "features": [
+   {
+    "feature": "BUREAU_BB_MONTHS_BALANCE_MAX_MIN",
+    "psi": 3.4457,
+    "level": "fort",
+    "importance": 0.0,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_MONTHS_BALANCE_MAX_MEAN",
+    "psi": 3.3184,
+    "level": "fort",
+    "importance": 0.0582,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_MONTHS_BALANCE_MEAN_MIN",
+    "psi": 2.4147,
+    "level": "fort",
+    "importance": 0.0206,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_COUNT_MEAN",
+    "psi": 1.7337,
+    "level": "fort",
+    "importance": 0.0304,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_COUNT_MAX",
+    "psi": 1.7257,
+    "level": "fort",
+    "importance": 0.0241,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_X_MEAN_MAX",
+    "psi": 1.6597,
+    "level": "fort",
+    "importance": 0.0351,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_0_MEAN_MIN",
+    "psi": 1.654,
+    "level": "fort",
+    "importance": 0.0424,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_MONTHS_BALANCE_MEAN_MEAN",
+    "psi": 1.6494,
+    "level": "fort",
+    "importance": 0.0236,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_X_MEAN_MEAN",
+    "psi": 1.6351,
+    "level": "fort",
+    "importance": 0.0303,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_0_MEAN_MEAN",
+    "psi": 1.6222,
+    "level": "fort",
+    "importance": 0.0321,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_C_MEAN_MAX",
+    "psi": 1.6134,
+    "level": "fort",
+    "importance": 0.1239,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_PART_RETARD",
+    "psi": 1.611,
+    "level": "fort",
+    "importance": 0.0887,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_1_MEAN_MEAN",
+    "psi": 1.6058,
+    "level": "fort",
+    "importance": 0.0223,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_STATUS_1_MEAN_MAX",
+    "psi": 1.5895,
+    "level": "fort",
+    "importance": 0.0094,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   },
+   {
+    "feature": "BUREAU_BB_COUNT_MIN",
+    "psi": 1.5892,
+    "level": "fort",
+    "importance": 0.0246,
+    "missing_reference": 0.7006,
+    "missing_current": 0.132
+   }
+  ],
+  "probability_psi": 0.0062,
+  "refusal_rate_reference": 0.295059,
+  "refusal_rate_current": 0.2787
+ },
+ "alerts": [
+  {
+   "kind": "data_drift",
+   "severity": "critical",
+   "message": "Dérive forte des données : 38 variables sur 458, dont 1 parmi les 20 plus importantes du modèle : CREDIT_TERM (PSI 1.16)"
+  }
+ ],
+ "control": {
+  "available": true,
+  "reason": null,
+  "n_predictions": 20000,
+  "n_features_moderate_drift": 0,
+  "n_features_strong_drift": 0,
+  "features": [],
+  "probability_psi": 0.0002,
+  "refusal_rate_reference": 0.295059,
+  "refusal_rate_current": 0.2957
+ },
+ "control_alerts": [],
+ "features": [
+  {
+   "feature": "BUREAU_BB_MONTHS_BALANCE_MAX_MIN",
+   "psi": 3.4457,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 328
+  },
+  {
+   "feature": "BUREAU_BB_MONTHS_BALANCE_MAX_MEAN",
+   "psi": 3.3184,
+   "level": "fort",
+   "importance": 0.0582,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 143
+  },
+  {
+   "feature": "BUREAU_BB_MONTHS_BALANCE_MEAN_MIN",
+   "psi": 2.4147,
+   "level": "fort",
+   "importance": 0.0206,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 214
+  },
+  {
+   "feature": "BUREAU_BB_COUNT_MEAN",
+   "psi": 1.7337,
+   "level": "fort",
+   "importance": 0.0304,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 186
+  },
+  {
+   "feature": "BUREAU_BB_COUNT_MAX",
+   "psi": 1.7257,
+   "level": "fort",
+   "importance": 0.0241,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 202
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_X_MEAN_MAX",
+   "psi": 1.6597,
+   "level": "fort",
+   "importance": 0.0351,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 179
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_0_MEAN_MIN",
+   "psi": 1.654,
+   "level": "fort",
+   "importance": 0.0424,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 161
+  },
+  {
+   "feature": "BUREAU_BB_MONTHS_BALANCE_MEAN_MEAN",
+   "psi": 1.6494,
+   "level": "fort",
+   "importance": 0.0236,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 204
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_X_MEAN_MEAN",
+   "psi": 1.6351,
+   "level": "fort",
+   "importance": 0.0303,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 187
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_0_MEAN_MEAN",
+   "psi": 1.6222,
+   "level": "fort",
+   "importance": 0.0321,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 182
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_C_MEAN_MAX",
+   "psi": 1.6134,
+   "level": "fort",
+   "importance": 0.1239,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 98
+  },
+  {
+   "feature": "BUREAU_BB_PART_RETARD",
+   "psi": 1.611,
+   "level": "fort",
+   "importance": 0.0887,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 121
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_1_MEAN_MEAN",
+   "psi": 1.6058,
+   "level": "fort",
+   "importance": 0.0223,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 208
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_1_MEAN_MAX",
+   "psi": 1.5895,
+   "level": "fort",
+   "importance": 0.0094,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 252
+  },
+  {
+   "feature": "BUREAU_BB_COUNT_MIN",
+   "psi": 1.5892,
+   "level": "fort",
+   "importance": 0.0246,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 201
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_C_MEAN_MEAN",
+   "psi": 1.5881,
+   "level": "fort",
+   "importance": 0.0254,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 197
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_C_MEAN_MIN",
+   "psi": 1.5821,
+   "level": "fort",
+   "importance": 0.0167,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 223
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_1_MEAN_MIN",
+   "psi": 1.5603,
+   "level": "fort",
+   "importance": 0.0385,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 174
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_0_MEAN_MAX",
+   "psi": 1.5599,
+   "level": "fort",
+   "importance": 0.0132,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 239
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_X_MEAN_MIN",
+   "psi": 1.5585,
+   "level": "fort",
+   "importance": 0.0293,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 189
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_2_MEAN_MIN",
+   "psi": 1.5559,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 331
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_3_MEAN_MIN",
+   "psi": 1.5551,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 334
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_5_MEAN_MEAN",
+   "psi": 1.5551,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 339
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_5_MEAN_MIN",
+   "psi": 1.5551,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 340
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_5_MEAN_MAX",
+   "psi": 1.5551,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 341
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_4_MEAN_MIN",
+   "psi": 1.555,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 337
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_4_MEAN_MEAN",
+   "psi": 1.5546,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 336
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_4_MEAN_MAX",
+   "psi": 1.5546,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 338
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_3_MEAN_MEAN",
+   "psi": 1.5544,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 333
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_3_MEAN_MAX",
+   "psi": 1.5544,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 335
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_2_MEAN_MEAN",
+   "psi": 1.5542,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 330
+  },
+  {
+   "feature": "BUREAU_BB_STATUS_2_MEAN_MAX",
+   "psi": 1.5542,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 332
+  },
+  {
+   "feature": "BUREAU_BB_MONTHS_BALANCE_MAX_MAX",
+   "psi": 1.5541,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.7006,
+   "missing_current": 0.132,
+   "importance_rank": 329
+  },
+  {
+   "feature": "BUREAU_AMT_ANNUITY_MIN",
+   "psi": 1.2744,
+   "level": "fort",
+   "importance": 0.0114,
+   "missing_reference": 0.7404,
+   "missing_current": 0.216,
+   "importance_rank": 246
+  },
+  {
+   "feature": "BUREAU_AMT_ANNUITY_MAX",
+   "psi": 1.2509,
+   "level": "fort",
+   "importance": 0.0141,
+   "missing_reference": 0.7404,
+   "missing_current": 0.216,
+   "importance_rank": 233
+  },
+  {
+   "feature": "CREDIT_TERM",
+   "psi": 1.1649,
+   "level": "fort",
+   "importance": 3.2484,
+   "missing_reference": 0.0,
+   "missing_current": 0.0005,
+   "importance_rank": 3
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_MON",
+   "psi": 0.4445,
+   "level": "fort",
+   "importance": 0.0,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 319
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_QRT",
+   "psi": 0.3107,
+   "level": "fort",
+   "importance": 0.1336,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 92
+  },
+  {
+   "feature": "NAME_CONTRACT_TYPE",
+   "psi": 0.2115,
+   "level": "modere",
+   "importance": 0.2383,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 62
+  },
+  {
+   "feature": "NB_DOCUMENTS",
+   "psi": 0.1424,
+   "level": "modere",
+   "importance": 0.4106,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 43
+  },
+  {
+   "feature": "FLAG_EMAIL",
+   "psi": 0.1241,
+   "level": "modere",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 290
+  },
+  {
+   "feature": "CREDIT_INCOME_RATIO",
+   "psi": 0.1134,
+   "level": "modere",
+   "importance": 0.1836,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 76
+  },
+  {
+   "feature": "AMT_GOODS_PRICE",
+   "psi": 0.0851,
+   "level": "stable",
+   "importance": 0.785,
+   "missing_reference": 0.0009,
+   "missing_current": 0.0,
+   "importance_rank": 22
+  },
+  {
+   "feature": "EXT_SOURCE_1",
+   "psi": 0.0843,
+   "level": "stable",
+   "importance": 1.5356,
+   "missing_reference": 0.5634,
+   "missing_current": 0.4212,
+   "importance_rank": 10
+  },
+  {
+   "feature": "EXT_SOURCE_NB_NAN",
+   "psi": 0.0701,
+   "level": "stable",
+   "importance": 0.0513,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 150
+  },
+  {
+   "feature": "INST_DAYS_ENTRY_PAYMENT_MIN",
+   "psi": 0.0687,
+   "level": "stable",
+   "importance": 0.4369,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 40
+  },
+  {
+   "feature": "DAYS_ID_PUBLISH",
+   "psi": 0.0683,
+   "level": "stable",
+   "importance": 0.4476,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 37
+  },
+  {
+   "feature": "CREDIT_VS_PREV_RATIO",
+   "psi": 0.0683,
+   "level": "stable",
+   "importance": 0.2665,
+   "missing_reference": 0.0543,
+   "missing_current": 0.0199,
+   "importance_rank": 57
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "psi": 0.0644,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 318
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_STATUS_CANCELED_MEAN",
+   "psi": 0.062,
+   "level": "stable",
+   "importance": 0.0081,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 256
+  },
+  {
+   "feature": "PREV_DAYS_DECISION_MAX",
+   "psi": 0.0577,
+   "level": "stable",
+   "importance": 0.0917,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 118
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH_MEAN",
+   "psi": 0.057,
+   "level": "stable",
+   "importance": 0.0102,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 249
+  },
+  {
+   "feature": "PREV_NAME_PORTFOLIO_XNA_MEAN",
+   "psi": 0.0568,
+   "level": "stable",
+   "importance": 0.0063,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 274
+  },
+  {
+   "feature": "INST_AMT_PAYMENT_MEAN",
+   "psi": 0.0565,
+   "level": "stable",
+   "importance": 0.7402,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 23
+  },
+  {
+   "feature": "PREV_NAME_YIELD_GROUP_XNA_MEAN",
+   "psi": 0.0558,
+   "level": "stable",
+   "importance": 0.0417,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 167
+  },
+  {
+   "feature": "PREV_DAYS_DECISION_MEAN",
+   "psi": 0.0546,
+   "level": "stable",
+   "importance": 0.1989,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 70
+  },
+  {
+   "feature": "INST_DAYS_INSTALMENT_MAX",
+   "psi": 0.0546,
+   "level": "stable",
+   "importance": 0.2853,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 55
+  },
+  {
+   "feature": "INST_AMT_INSTALMENT_MAX",
+   "psi": 0.0545,
+   "level": "stable",
+   "importance": 0.4234,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 42
+  },
+  {
+   "feature": "PREV_DAYS_LAST_DUE_1ST_VERSION_MAX",
+   "psi": 0.054,
+   "level": "stable",
+   "importance": 1.7288,
+   "missing_reference": 0.0667,
+   "missing_current": 0.0276,
+   "importance_rank": 9
+  },
+  {
+   "feature": "POS_MONTHS_BALANCE_MEAN",
+   "psi": 0.0535,
+   "level": "stable",
+   "importance": 0.0878,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 123
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_VERSION_MAX",
+   "psi": 0.053,
+   "level": "stable",
+   "importance": 0.0566,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 145
+  },
+  {
+   "feature": "PREV_AMT_APPLICATION_MIN",
+   "psi": 0.0529,
+   "level": "stable",
+   "importance": 0.0123,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 245
+  },
+  {
+   "feature": "PREV_NAME_YIELD_GROUP_HIGH_MEAN",
+   "psi": 0.0526,
+   "level": "stable",
+   "importance": 0.1808,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 78
+  },
+  {
+   "feature": "POS_MONTHS_BALANCE_MAX",
+   "psi": 0.0526,
+   "level": "stable",
+   "importance": 0.348,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 50
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_COMPLETED_MEAN",
+   "psi": 0.0525,
+   "level": "stable",
+   "importance": 0.0312,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 185
+  },
+  {
+   "feature": "DAYS_LAST_PHONE_CHANGE",
+   "psi": 0.0518,
+   "level": "stable",
+   "importance": 0.1955,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 72
+  },
+  {
+   "feature": "PREV_NAME_PAYMENT_TYPE_CASH THROUGH THE BANK_MEAN",
+   "psi": 0.0517,
+   "level": "stable",
+   "importance": 0.0593,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 142
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CARD X-SELL_MEAN",
+   "psi": 0.0513,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 421
+  },
+  {
+   "feature": "POS_CNT_INSTALMENT_MIN",
+   "psi": 0.0513,
+   "level": "stable",
+   "importance": 0.0267,
+   "missing_reference": 0.0588,
+   "missing_current": 0.0193,
+   "importance_rank": 194
+  },
+  {
+   "feature": "PREV_NAME_PORTFOLIO_CARDS_MEAN",
+   "psi": 0.0505,
+   "level": "stable",
+   "importance": 0.0343,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 180
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_VERSION_MEAN",
+   "psi": 0.0505,
+   "level": "stable",
+   "importance": 0.2564,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 59
+  },
+  {
+   "feature": "PREV_DAYS_LAST_DUE_1ST_VERSION_MIN",
+   "psi": 0.0504,
+   "level": "stable",
+   "importance": 0.0417,
+   "missing_reference": 0.0667,
+   "missing_current": 0.0276,
+   "importance_rank": 166
+  },
+  {
+   "feature": "INST_PAYMENT_RATIO",
+   "psi": 0.0504,
+   "level": "stable",
+   "importance": 1.4056,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 12
+  },
+  {
+   "feature": "POS_SK_DPD_MEAN",
+   "psi": 0.0502,
+   "level": "stable",
+   "importance": 0.0506,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 152
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_ACTIVE_MEAN",
+   "psi": 0.0502,
+   "level": "stable",
+   "importance": 0.102,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 110
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_NUMBER_MAX",
+   "psi": 0.0501,
+   "level": "stable",
+   "importance": 0.1394,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 89
+  },
+  {
+   "feature": "INST_AMT_INSTALMENT_MIN",
+   "psi": 0.05,
+   "level": "stable",
+   "importance": 0.1549,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 83
+  },
+  {
+   "feature": "INST_DAYS_ENTRY_PAYMENT_MEAN",
+   "psi": 0.0499,
+   "level": "stable",
+   "importance": 0.1691,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 81
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+   "psi": 0.0492,
+   "level": "stable",
+   "importance": 0.3126,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 52
+  },
+  {
+   "feature": "POS_CNT_INSTALMENT_FUTURE_MEAN",
+   "psi": 0.0486,
+   "level": "stable",
+   "importance": 0.3653,
+   "missing_reference": 0.0588,
+   "missing_current": 0.0193,
+   "importance_rank": 46
+  },
+  {
+   "feature": "PREV_AMT_GOODS_PRICE_MAX",
+   "psi": 0.0485,
+   "level": "stable",
+   "importance": 0.1079,
+   "missing_reference": 0.0568,
+   "missing_current": 0.0212,
+   "importance_rank": 105
+  },
+  {
+   "feature": "PREV_NAME_CLIENT_TYPE_NEW_MEAN",
+   "psi": 0.0483,
+   "level": "stable",
+   "importance": 0.1117,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 102
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_VERSION_MIN",
+   "psi": 0.0482,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 454
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_NUMBER_MEAN",
+   "psi": 0.0482,
+   "level": "stable",
+   "importance": 0.0515,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 149
+  },
+  {
+   "feature": "POS_SK_DPD_MAX",
+   "psi": 0.0481,
+   "level": "stable",
+   "importance": 0.0044,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 283
+  },
+  {
+   "feature": "POS_CNT_INSTALMENT_FUTURE_MAX",
+   "psi": 0.0478,
+   "level": "stable",
+   "importance": 0.0677,
+   "missing_reference": 0.0588,
+   "missing_current": 0.0193,
+   "importance_rank": 133
+  },
+  {
+   "feature": "POS_SK_DPD_DEF_MAX",
+   "psi": 0.0475,
+   "level": "stable",
+   "importance": 0.3635,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 47
+  },
+  {
+   "feature": "PREV_AMT_GOODS_PRICE_MEAN",
+   "psi": 0.0473,
+   "level": "stable",
+   "importance": 0.0089,
+   "missing_reference": 0.0568,
+   "missing_current": 0.0212,
+   "importance_rank": 254
+  },
+  {
+   "feature": "INST_IMPAYE_MOYEN",
+   "psi": 0.0473,
+   "level": "stable",
+   "importance": 0.9537,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 18
+  },
+  {
+   "feature": "PREV_NAME_PRODUCT_TYPE_XNA_MEAN",
+   "psi": 0.0467,
+   "level": "stable",
+   "importance": 0.0129,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 241
+  },
+  {
+   "feature": "POS_CNT_INSTALMENT_FUTURE_MIN",
+   "psi": 0.0467,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0588,
+   "missing_current": 0.0193,
+   "importance_rank": 426
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH X-SELL: MIDDLE_MEAN",
+   "psi": 0.0464,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 422
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_SIGNED_MEAN",
+   "psi": 0.0462,
+   "level": "stable",
+   "importance": 0.0056,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 279
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_RETURNED TO THE STORE_MEAN",
+   "psi": 0.046,
+   "level": "stable",
+   "importance": 0.0067,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 267
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_TYPE_REVOLVING LOANS_MEAN",
+   "psi": 0.0459,
+   "level": "stable",
+   "importance": 0.0066,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 268
+  },
+  {
+   "feature": "POS_SK_DPD_MIN",
+   "psi": 0.0459,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 427
+  },
+  {
+   "feature": "FLAG_DOCUMENT_16",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0069,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 266
+  },
+  {
+   "feature": "POS_SK_DPD_DEF_MIN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 428
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_AMORTIZED DEBT_MEAN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 429
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 430
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_CANCELED_MEAN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 431
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_DEMAND_MEAN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 432
+  },
+  {
+   "feature": "POS_NAME_CONTRACT_STATUS_XNA_MEAN",
+   "psi": 0.0458,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0587,
+   "missing_current": 0.0192,
+   "importance_rank": 433
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_CREDIT AND CASH OFFICES_MEAN",
+   "psi": 0.0454,
+   "level": "stable",
+   "importance": 0.0537,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 148
+  },
+  {
+   "feature": "PREV_CNT_PAYMENT_MIN",
+   "psi": 0.0453,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 360
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_UNACCOMPANIED_MEAN",
+   "psi": 0.0452,
+   "level": "stable",
+   "importance": 0.0395,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 171
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_XNA_MEAN",
+   "psi": 0.0452,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 420
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_HC_MEAN",
+   "psi": 0.045,
+   "level": "stable",
+   "importance": 0.0487,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 155
+  },
+  {
+   "feature": "PREV_AMT_ANNUITY_MAX",
+   "psi": 0.0449,
+   "level": "stable",
+   "importance": 0.1351,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 91
+  },
+  {
+   "feature": "INST_AMT_PAYMENT_MIN",
+   "psi": 0.0448,
+   "level": "stable",
+   "importance": 0.7881,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 21
+  },
+  {
+   "feature": "PREV_AMT_ANNUITY_MEAN",
+   "psi": 0.0445,
+   "level": "stable",
+   "importance": 0.1697,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 79
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CARD STREET_MEAN",
+   "psi": 0.0445,
+   "level": "stable",
+   "importance": 0.0137,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 236
+  },
+  {
+   "feature": "GOODS_CREDIT_RATIO",
+   "psi": 0.0445,
+   "level": "stable",
+   "importance": 2.1757,
+   "missing_reference": 0.0009,
+   "missing_current": 0.0,
+   "importance_rank": 6
+  },
+  {
+   "feature": "PREV_NAME_CLIENT_TYPE_REPEATER_MEAN",
+   "psi": 0.0438,
+   "level": "stable",
+   "importance": 0.0174,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 222
+  },
+  {
+   "feature": "PREV_AMT_ANNUITY_MIN",
+   "psi": 0.0437,
+   "level": "stable",
+   "importance": 0.1374,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 90
+  },
+  {
+   "feature": "PREV_NAME_PRODUCT_TYPE_WALK-IN_MEAN",
+   "psi": 0.0437,
+   "level": "stable",
+   "importance": 0.1692,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 80
+  },
+  {
+   "feature": "INST_RETARD_MOYEN_JOURS",
+   "psi": 0.0437,
+   "level": "stable",
+   "importance": 0.2381,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 63
+  },
+  {
+   "feature": "PREV_NAME_YIELD_GROUP_MIDDLE_MEAN",
+   "psi": 0.0435,
+   "level": "stable",
+   "importance": 0.0186,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 218
+  },
+  {
+   "feature": "PREV_AMT_APPLICATION_MEAN",
+   "psi": 0.0433,
+   "level": "stable",
+   "importance": 0.0231,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 206
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_CONSUMER ELECTRONICS_MEAN",
+   "psi": 0.0433,
+   "level": "stable",
+   "importance": 0.0054,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 280
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_STATUS_REFUSED_MEAN",
+   "psi": 0.043,
+   "level": "stable",
+   "importance": 1.0774,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 17
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS HOUSEHOLD WITH INTEREST_MEAN",
+   "psi": 0.0429,
+   "level": "stable",
+   "importance": 0.0146,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 231
+  },
+  {
+   "feature": "PREV_AMT_GOODS_PRICE_MIN",
+   "psi": 0.0428,
+   "level": "stable",
+   "importance": 0.1193,
+   "missing_reference": 0.0568,
+   "missing_current": 0.0212,
+   "importance_rank": 100
+  },
+  {
+   "feature": "PREV_DAYS_LAST_DUE_1ST_VERSION_MEAN",
+   "psi": 0.0428,
+   "level": "stable",
+   "importance": 0.5639,
+   "missing_reference": 0.0667,
+   "missing_current": 0.0276,
+   "importance_rank": 32
+  },
+  {
+   "feature": "PREV_NAME_PORTFOLIO_POS_MEAN",
+   "psi": 0.0428,
+   "level": "stable",
+   "importance": 0.0134,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 237
+  },
+  {
+   "feature": "PREV_NAME_PRODUCT_TYPE_X-SELL_MEAN",
+   "psi": 0.0426,
+   "level": "stable",
+   "importance": 0.0145,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 232
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_XNA_MEAN",
+   "psi": 0.0424,
+   "level": "stable",
+   "importance": 0.0273,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 193
+  },
+  {
+   "feature": "PREV_SELLERPLACE_AREA_MIN",
+   "psi": 0.0421,
+   "level": "stable",
+   "importance": 0.0214,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 211
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_CONNECTIVITY_MEAN",
+   "psi": 0.0421,
+   "level": "stable",
+   "importance": 0.091,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 119
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_CONTACT CENTER_MEAN",
+   "psi": 0.042,
+   "level": "stable",
+   "importance": 0.0184,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 219
+  },
+  {
+   "feature": "PREV_NAME_YIELD_GROUP_LOW_NORMAL_MEAN",
+   "psi": 0.042,
+   "level": "stable",
+   "importance": 0.1394,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 88
+  },
+  {
+   "feature": "PREV_NAME_PORTFOLIO_CASH_MEAN",
+   "psi": 0.0418,
+   "level": "stable",
+   "importance": 0.0097,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 250
+  },
+  {
+   "feature": "PREV_APP_CREDIT_RATIO",
+   "psi": 0.0418,
+   "level": "stable",
+   "importance": 0.5445,
+   "missing_reference": 0.0543,
+   "missing_current": 0.0199,
+   "importance_rank": 33
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_NAN_MEAN",
+   "psi": 0.0416,
+   "level": "stable",
+   "importance": 0.0629,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 137
+  },
+  {
+   "feature": "INST_NUM_INSTALMENT_NUMBER_MIN",
+   "psi": 0.0416,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0516,
+   "missing_current": 0.0164,
+   "importance_rank": 455
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_STONE_MEAN",
+   "psi": 0.0414,
+   "level": "stable",
+   "importance": 0.0177,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 221
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_COUNTRY-WIDE_MEAN",
+   "psi": 0.0413,
+   "level": "stable",
+   "importance": 0.0052,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 281
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS MOBILE WITH INTEREST_MEAN",
+   "psi": 0.0413,
+   "level": "stable",
+   "importance": 0.041,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 168
+  },
+  {
+   "feature": "PREV_DAYS_FIRST_DUE_MAX",
+   "psi": 0.0406,
+   "level": "stable",
+   "importance": 0.1148,
+   "missing_reference": 0.0596,
+   "missing_current": 0.0254,
+   "importance_rank": 101
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_MOBILE_MEAN",
+   "psi": 0.0406,
+   "level": "stable",
+   "importance": 0.0249,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 199
+  },
+  {
+   "feature": "PREV_NB_REFUS",
+   "psi": 0.0405,
+   "level": "stable",
+   "importance": 0.0275,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 192
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_MAX",
+   "psi": 0.0402,
+   "level": "stable",
+   "importance": 0.6489,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 26
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_TYPE_CASH LOANS_MEAN",
+   "psi": 0.0402,
+   "level": "stable",
+   "importance": 0.0439,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 160
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_CONSUMER ELECTRONICS_MEAN",
+   "psi": 0.0398,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 402
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_AUDIO/VIDEO_MEAN",
+   "psi": 0.0396,
+   "level": "stable",
+   "importance": 0.008,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 258
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS MOBILE WITHOUT INTEREST_MEAN",
+   "psi": 0.0396,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 423
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS INDUSTRY WITH INTEREST_MEAN",
+   "psi": 0.0395,
+   "level": "stable",
+   "importance": 0.1895,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 75
+  },
+  {
+   "feature": "PREV_HOUR_APPR_PROCESS_START_MAX",
+   "psi": 0.0394,
+   "level": "stable",
+   "importance": 0.0993,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 114
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_COMPUTERS_MEAN",
+   "psi": 0.0393,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 401
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_FAMILY_MEAN",
+   "psi": 0.0392,
+   "level": "stable",
+   "importance": 0.02,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 216
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH X-SELL: LOW_MEAN",
+   "psi": 0.0392,
+   "level": "stable",
+   "importance": 0.3184,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 51
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_FRIDAY_MEAN",
+   "psi": 0.0387,
+   "level": "stable",
+   "importance": 0.0511,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 151
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_XAP_MEAN",
+   "psi": 0.0387,
+   "level": "stable",
+   "importance": 0.2511,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 61
+  },
+  {
+   "feature": "PREV_DAYS_FIRST_DUE_MEAN",
+   "psi": 0.0385,
+   "level": "stable",
+   "importance": 0.1081,
+   "missing_reference": 0.0596,
+   "missing_current": 0.0254,
+   "importance_rank": 104
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_TUESDAY_MEAN",
+   "psi": 0.0385,
+   "level": "stable",
+   "importance": 0.0154,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 227
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_MONDAY_MEAN",
+   "psi": 0.0384,
+   "level": "stable",
+   "importance": 0.0418,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 164
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_SATURDAY_MEAN",
+   "psi": 0.0384,
+   "level": "stable",
+   "importance": 0.0298,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 188
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_REGIONAL / LOCAL_MEAN",
+   "psi": 0.0384,
+   "level": "stable",
+   "importance": 0.0081,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 257
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_CLOTHING_MEAN",
+   "psi": 0.0384,
+   "level": "stable",
+   "importance": 0.0073,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 264
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_JEWELRY_MEAN",
+   "psi": 0.0384,
+   "level": "stable",
+   "importance": 0.0113,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 247
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_CLOTHING AND ACCESSORIES_MEAN",
+   "psi": 0.0383,
+   "level": "stable",
+   "importance": 0.0262,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 196
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_SUNDAY_MEAN",
+   "psi": 0.0382,
+   "level": "stable",
+   "importance": 0.0149,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 229
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_FURNITURE_MEAN",
+   "psi": 0.0382,
+   "level": "stable",
+   "importance": 0.0464,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 157
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_FURNITURE_MEAN",
+   "psi": 0.0382,
+   "level": "stable",
+   "importance": 0.0364,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 178
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH STREET: HIGH_MEAN",
+   "psi": 0.0382,
+   "level": "stable",
+   "importance": 0.0181,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 220
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS HOUSEHOLD WITHOUT INTEREST_MEAN",
+   "psi": 0.0381,
+   "level": "stable",
+   "importance": 0.0095,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 251
+  },
+  {
+   "feature": "PREV_CNT_PAYMENT_MAX",
+   "psi": 0.038,
+   "level": "stable",
+   "importance": 0.1835,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 77
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_THURSDAY_MEAN",
+   "psi": 0.0379,
+   "level": "stable",
+   "importance": 0.0251,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 198
+  },
+  {
+   "feature": "PREV_WEEKDAY_APPR_PROCESS_START_WEDNESDAY_MEAN",
+   "psi": 0.0378,
+   "level": "stable",
+   "importance": 0.0266,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 195
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_OTHER_MEAN",
+   "psi": 0.0378,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 411
+  },
+  {
+   "feature": "PREV_NAME_YIELD_GROUP_LOW_ACTION_MEAN",
+   "psi": 0.0377,
+   "level": "stable",
+   "importance": 0.4458,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 39
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_SPOUSE, PARTNER_MEAN",
+   "psi": 0.0376,
+   "level": "stable",
+   "importance": 0.0161,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 224
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH STREET: LOW_MEAN",
+   "psi": 0.0375,
+   "level": "stable",
+   "importance": 0.063,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 136
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH X-SELL: HIGH_MEAN",
+   "psi": 0.0375,
+   "level": "stable",
+   "importance": 0.0746,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 129
+  },
+  {
+   "feature": "PREV_NAME_CLIENT_TYPE_REFRESHED_MEAN",
+   "psi": 0.0373,
+   "level": "stable",
+   "importance": 0.0132,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 240
+  },
+  {
+   "feature": "PREV_HOUR_APPR_PROCESS_START_MEAN",
+   "psi": 0.0372,
+   "level": "stable",
+   "importance": 0.0663,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 134
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_AP+ (CASH LOAN)_MEAN",
+   "psi": 0.0372,
+   "level": "stable",
+   "importance": 0.039,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 173
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_JEWELRY_MEAN",
+   "psi": 0.0371,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 408
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_SYSTEM_MEAN",
+   "psi": 0.0368,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 390
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_DIRECT SALES_MEAN",
+   "psi": 0.0368,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 403
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_AUTO TECHNOLOGY_MEAN",
+   "psi": 0.0368,
+   "level": "stable",
+   "importance": 0.0079,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 260
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_TOURISM_MEAN",
+   "psi": 0.0368,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 419
+  },
+  {
+   "feature": "PREV_NAME_CLIENT_TYPE_XNA_MEAN",
+   "psi": 0.0367,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 397
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_MLM PARTNERS_MEAN",
+   "psi": 0.0367,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 418
+  },
+  {
+   "feature": "PREV_NFLAG_INSURED_ON_APPROVAL_MEAN",
+   "psi": 0.0366,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0578,
+   "missing_current": 0.0239,
+   "importance_rank": 361
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_REPAIRS_MEAN",
+   "psi": 0.0366,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 384
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_TOURISM_MEAN",
+   "psi": 0.0366,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 413
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS INDUSTRY WITHOUT INTEREST_MEAN",
+   "psi": 0.0366,
+   "level": "stable",
+   "importance": 0.0595,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 141
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS OTHERS WITHOUT INTEREST_MEAN",
+   "psi": 0.0366,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 425
+  },
+  {
+   "feature": "PREV_HOUR_APPR_PROCESS_START_MIN",
+   "psi": 0.0365,
+   "level": "stable",
+   "importance": 0.0229,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 207
+  },
+  {
+   "feature": "PREV_SELLERPLACE_AREA_MEAN",
+   "psi": 0.0365,
+   "level": "stable",
+   "importance": 0.1103,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 103
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_XNA_MEAN",
+   "psi": 0.0365,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 392
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_UPDATE_MIN",
+   "psi": 0.0364,
+   "level": "stable",
+   "importance": 0.0397,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 170
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_PAYMENTS ON OTHER LOANS_MEAN",
+   "psi": 0.0364,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 381
+  },
+  {
+   "feature": "PREV_NFLAG_INSURED_ON_APPROVAL_MAX",
+   "psi": 0.0363,
+   "level": "stable",
+   "importance": 0.0128,
+   "missing_reference": 0.0578,
+   "missing_current": 0.0239,
+   "importance_rank": 242
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_SCO_MEAN",
+   "psi": 0.0363,
+   "level": "stable",
+   "importance": 0.0316,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 184
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_SCOFR_MEAN",
+   "psi": 0.0363,
+   "level": "stable",
+   "importance": 0.014,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 234
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_PHOTO / CINEMA EQUIPMENT_MEAN",
+   "psi": 0.0363,
+   "level": "stable",
+   "importance": 0.0066,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 269
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_TYPE_XNA_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 363
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A HOME_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 368
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_WEDDING / GIFT / HOLIDAY_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 386
+  },
+  {
+   "feature": "PREV_NAME_PAYMENT_TYPE_NON-CASH FROM YOUR ACCOUNT_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 389
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_AUTO ACCESSORIES_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 400
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_CONSTRUCTION MATERIALS_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0094,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 253
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_MEDICAL SUPPLIES_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 409
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_MEDICINE_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0065,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 271
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_CAR DEALER_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 416
+  },
+  {
+   "feature": "PREV_CHANNEL_TYPE_CHANNEL OF CORPORATE SALES_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0995,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 113
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_CONSTRUCTION_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0201,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 215
+  },
+  {
+   "feature": "PREV_NAME_SELLER_INDUSTRY_INDUSTRY_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 417
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_POS OTHER WITH INTEREST_MEAN",
+   "psi": 0.0361,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 424
+  },
+  {
+   "feature": "BUREAU_CNT_CREDIT_PROLONG_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 323
+  },
+  {
+   "feature": "BUREAU_CNT_CREDIT_PROLONG_MAX",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 325
+  },
+  {
+   "feature": "PREV_NFLAG_LAST_APPL_IN_DAY_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 357
+  },
+  {
+   "feature": "PREV_NFLAG_LAST_APPL_IN_DAY_MIN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 358
+  },
+  {
+   "feature": "PREV_NFLAG_LAST_APPL_IN_DAY_MAX",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 359
+  },
+  {
+   "feature": "PREV_FLAG_LAST_APPL_PER_CONTRACT_Y_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0064,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 272
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUILDING A HOUSE OR AN ANNEX_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 364
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUSINESS DEVELOPMENT_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 365
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A GARAGE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 366
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A HOLIDAY HOME / LAND_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 367
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A NEW CAR_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 369
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_BUYING A USED CAR_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 370
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_CAR REPAIRS_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 371
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_EDUCATION_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 372
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_EVERYDAY EXPENSES_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 373
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_FURNITURE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 374
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_GASIFICATION / WATER SUPPLY_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 375
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_HOBBY_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 376
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_JOURNEY_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 377
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_MEDICINE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 378
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_MONEY FOR A THIRD PERSON_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 379
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_OTHER_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 380
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_PURCHASE OF ELECTRONIC EQUIPMENT_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 382
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_REFUSAL TO NAME THE GOAL_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 383
+  },
+  {
+   "feature": "PREV_NAME_CASH_LOAN_PURPOSE_URGENT NEEDS_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 385
+  },
+  {
+   "feature": "PREV_NAME_CONTRACT_STATUS_UNUSED OFFER_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 387
+  },
+  {
+   "feature": "PREV_NAME_PAYMENT_TYPE_CASHLESS FROM THE ACCOUNT OF THE EMPLOYER_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 388
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_LIMIT_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0064,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 273
+  },
+  {
+   "feature": "PREV_CODE_REJECT_REASON_VERIF_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 391
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_CHILDREN_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 393
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_GROUP OF PEOPLE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 394
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_OTHER_A_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 395
+  },
+  {
+   "feature": "PREV_NAME_TYPE_SUITE_OTHER_B_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 396
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_ADDITIONAL SERVICE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 398
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_ANIMALS_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 399
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_EDUCATION_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 404
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_FITNESS_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 405
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_GARDENING_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0078,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 262
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_HOMEWARES_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 406
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_INSURANCE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 407
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_OFFICE APPLIANCES_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 410
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_SPORT AND LEISURE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 412
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_VEHICLES_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 414
+  },
+  {
+   "feature": "PREV_NAME_GOODS_CATEGORY_WEAPON_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 415
+  },
+  {
+   "feature": "PREV_PRODUCT_COMBINATION_CASH STREET: MIDDLE_MEAN",
+   "psi": 0.036,
+   "level": "stable",
+   "importance": 0.0222,
+   "missing_reference": 0.0536,
+   "missing_current": 0.0194,
+   "importance_rank": 209
+  },
+  {
+   "feature": "PREV_CNT_PAYMENT_MEAN",
+   "psi": 0.0351,
+   "level": "stable",
+   "importance": 0.6713,
+   "missing_reference": 0.0549,
+   "missing_current": 0.0207,
+   "importance_rank": 25
+  },
+  {
+   "feature": "PREV_DAYS_LAST_DUE_MAX",
+   "psi": 0.0339,
+   "level": "stable",
+   "importance": 0.5765,
+   "missing_reference": 0.1247,
+   "missing_current": 0.0807,
+   "importance_rank": 31
+  },
+  {
+   "feature": "AMT_ANNUITY",
+   "psi": 0.0332,
+   "level": "stable",
+   "importance": 1.3772,
+   "missing_reference": 0.0,
+   "missing_current": 0.0005,
+   "importance_rank": 13
+  },
+  {
+   "feature": "CC_CNT_INSTALMENT_MATURE_CUM_MIN",
+   "psi": 0.0331,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 446
+  },
+  {
+   "feature": "PREV_NFLAG_INSURED_ON_APPROVAL_MIN",
+   "psi": 0.0325,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0578,
+   "missing_current": 0.0239,
+   "importance_rank": 362
+  },
+  {
+   "feature": "FLAG_DOCUMENT_3",
+   "psi": 0.031,
+   "level": "stable",
+   "importance": 0.1938,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 73
+  },
+  {
+   "feature": "PREV_AMT_DOWN_PAYMENT_MAX",
+   "psi": 0.0269,
+   "level": "stable",
+   "importance": 0.8255,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 20
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_MIN",
+   "psi": 0.0267,
+   "level": "stable",
+   "importance": 0.0998,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 112
+  },
+  {
+   "feature": "NAME_TYPE_SUITE",
+   "psi": 0.0253,
+   "level": "stable",
+   "importance": 0.0079,
+   "missing_reference": 0.0042,
+   "missing_current": 0.0187,
+   "importance_rank": 259
+  },
+  {
+   "feature": "PREV_AMT_DOWN_PAYMENT_MEAN",
+   "psi": 0.0243,
+   "level": "stable",
+   "importance": 0.1201,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 99
+  },
+  {
+   "feature": "PREV_AMT_DOWN_PAYMENT_MIN",
+   "psi": 0.024,
+   "level": "stable",
+   "importance": 0.0384,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 175
+  },
+  {
+   "feature": "PREV_DAYS_LAST_DUE_MEAN",
+   "psi": 0.0239,
+   "level": "stable",
+   "importance": 0.1041,
+   "missing_reference": 0.1247,
+   "missing_current": 0.0807,
+   "importance_rank": 106
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_COMPLETED_MEAN",
+   "psi": 0.0236,
+   "level": "stable",
+   "importance": 0.0062,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 275
+  },
+  {
+   "feature": "PREV_RATE_DOWN_PAYMENT_MAX",
+   "psi": 0.0226,
+   "level": "stable",
+   "importance": 0.145,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 85
+  },
+  {
+   "feature": "PREV_COUNT",
+   "psi": 0.0226,
+   "level": "stable",
+   "importance": 0.0236,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 205
+  },
+  {
+   "feature": "PREV_RATE_DOWN_PAYMENT_MEAN",
+   "psi": 0.0219,
+   "level": "stable",
+   "importance": 0.0496,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 154
+  },
+  {
+   "feature": "CC_CNT_INSTALMENT_MATURE_CUM_MEAN",
+   "psi": 0.0218,
+   "level": "stable",
+   "importance": 0.0991,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 115
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_CURRENT_MEAN",
+   "psi": 0.0216,
+   "level": "stable",
+   "importance": 0.0598,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 140
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_ACTIVE_MEAN",
+   "psi": 0.0207,
+   "level": "stable",
+   "importance": 0.014,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 235
+  },
+  {
+   "feature": "CC_UTILISATION_MEAN",
+   "psi": 0.0207,
+   "level": "stable",
+   "importance": 0.7183,
+   "missing_reference": 0.7196,
+   "missing_current": 0.6634,
+   "importance_rank": 24
+  },
+  {
+   "feature": "CC_AMT_BALANCE_MEAN",
+   "psi": 0.0206,
+   "level": "stable",
+   "importance": 0.1014,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 111
+  },
+  {
+   "feature": "PREV_RATE_DOWN_PAYMENT_MIN",
+   "psi": 0.0205,
+   "level": "stable",
+   "importance": 0.0417,
+   "missing_reference": 0.1102,
+   "missing_current": 0.0738,
+   "importance_rank": 165
+  },
+  {
+   "feature": "CC_AMT_BALANCE_MAX",
+   "psi": 0.0204,
+   "level": "stable",
+   "importance": 0.0379,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 177
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_CURRENT_MAX",
+   "psi": 0.0204,
+   "level": "stable",
+   "importance": 0.1448,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 86
+  },
+  {
+   "feature": "BUREAU_DAYS_ENDDATE_FACT_MIN",
+   "psi": 0.0203,
+   "level": "stable",
+   "importance": 0.0561,
+   "missing_reference": 0.2508,
+   "missing_current": 0.2245,
+   "importance_rank": 146
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_CURRENT_MAX",
+   "psi": 0.0203,
+   "level": "stable",
+   "importance": 0.0052,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 282
+  },
+  {
+   "feature": "AMT_INCOME_TOTAL",
+   "psi": 0.0201,
+   "level": "stable",
+   "importance": 0.1035,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 107
+  },
+  {
+   "feature": "CC_SK_DPD_MEAN",
+   "psi": 0.0198,
+   "level": "stable",
+   "importance": 0.0189,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 217
+  },
+  {
+   "feature": "CC_SK_DPD_DEF_MEAN",
+   "psi": 0.0198,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 447
+  },
+  {
+   "feature": "CC_SK_DPD_DEF_MAX",
+   "psi": 0.0198,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 448
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_CURRENT_MEAN",
+   "psi": 0.0196,
+   "level": "stable",
+   "importance": 0.3512,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 49
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_UPDATE_MAX",
+   "psi": 0.0193,
+   "level": "stable",
+   "importance": 0.154,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 84
+  },
+  {
+   "feature": "CC_AMT_CREDIT_LIMIT_ACTUAL_MIN",
+   "psi": 0.0193,
+   "level": "stable",
+   "importance": 0.0073,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 265
+  },
+  {
+   "feature": "CC_AMT_CREDIT_LIMIT_ACTUAL_MEAN",
+   "psi": 0.0191,
+   "level": "stable",
+   "importance": 0.0742,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 130
+  },
+  {
+   "feature": "CC_AMT_PAYMENT_TOTAL_CURRENT_MEAN",
+   "psi": 0.0188,
+   "level": "stable",
+   "importance": 0.0125,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 244
+  },
+  {
+   "feature": "CC_AMT_PAYMENT_TOTAL_CURRENT_MAX",
+   "psi": 0.0187,
+   "level": "stable",
+   "importance": 0.0392,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 172
+  },
+  {
+   "feature": "CC_AMT_INST_MIN_REGULARITY_MIN",
+   "psi": 0.0183,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 440
+  },
+  {
+   "feature": "CC_AMT_RECIVABLE_MIN",
+   "psi": 0.0182,
+   "level": "stable",
+   "importance": 0.0215,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 210
+  },
+  {
+   "feature": "CC_AMT_CREDIT_LIMIT_ACTUAL_MAX",
+   "psi": 0.0171,
+   "level": "stable",
+   "importance": 0.0147,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 230
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_SIGNED_MEAN",
+   "psi": 0.0168,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 453
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_CURRENT_MIN",
+   "psi": 0.0165,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 437
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_CURRENT_MIN",
+   "psi": 0.0165,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 443
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_SENT PROPOSAL_MEAN",
+   "psi": 0.0162,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 452
+  },
+  {
+   "feature": "CC_MONTHS_BALANCE_MAX",
+   "psi": 0.016,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 434
+  },
+  {
+   "feature": "CC_AMT_PAYMENT_TOTAL_CURRENT_MIN",
+   "psi": 0.0159,
+   "level": "stable",
+   "importance": 0.0079,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 261
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_APPROVED_MEAN",
+   "psi": 0.0159,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 449
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_DEMAND_MEAN",
+   "psi": 0.0159,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 450
+  },
+  {
+   "feature": "CC_NAME_CONTRACT_STATUS_REFUSED_MEAN",
+   "psi": 0.0159,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.7167,
+   "missing_current": 0.6584,
+   "importance_rank": 451
+  },
+  {
+   "feature": "EXT_SOURCE_MIN",
+   "psi": 0.0157,
+   "level": "stable",
+   "importance": 5.3852,
+   "missing_reference": 0.0006,
+   "missing_current": 0.0001,
+   "importance_rank": 2
+  },
+  {
+   "feature": "PREV_DAYS_FIRST_DRAWING_MIN",
+   "psi": 0.0156,
+   "level": "stable",
+   "importance": 0.4739,
+   "missing_reference": 0.8263,
+   "missing_current": 0.8123,
+   "importance_rank": 36
+  },
+  {
+   "feature": "EXT_SOURCE_2",
+   "psi": 0.0151,
+   "level": "stable",
+   "importance": 0.5981,
+   "missing_reference": 0.0022,
+   "missing_current": 0.0002,
+   "importance_rank": 29
+  },
+  {
+   "feature": "WEEKDAY_APPR_PROCESS_START",
+   "psi": 0.0126,
+   "level": "stable",
+   "importance": 0.0318,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 183
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+   "psi": 0.0119,
+   "level": "stable",
+   "importance": 0.5858,
+   "missing_reference": 0.1506,
+   "missing_current": 0.1387,
+   "importance_rank": 30
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_ENDDATE_MIN",
+   "psi": 0.0117,
+   "level": "stable",
+   "importance": 0.0409,
+   "missing_reference": 0.1506,
+   "missing_current": 0.1387,
+   "importance_rank": 169
+  },
+  {
+   "feature": "FLAG_DOCUMENT_13",
+   "psi": 0.0116,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 308
+  },
+  {
+   "feature": "BUREAU_DAYS_ENDDATE_FACT_MEAN",
+   "psi": 0.0116,
+   "level": "stable",
+   "importance": 0.0445,
+   "missing_reference": 0.2508,
+   "missing_current": 0.2245,
+   "importance_rank": 159
+  },
+  {
+   "feature": "EXT_SOURCE_MEAN",
+   "psi": 0.0114,
+   "level": "stable",
+   "importance": 33.1726,
+   "missing_reference": 0.0006,
+   "missing_current": 0.0001,
+   "importance_rank": 1
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_ATM_CURRENT_MEAN",
+   "psi": 0.0113,
+   "level": "stable",
+   "importance": 1.1955,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 15
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_ATM_CURRENT_MAX",
+   "psi": 0.0111,
+   "level": "stable",
+   "importance": 0.0237,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 203
+  },
+  {
+   "feature": "POS_COUNT",
+   "psi": 0.011,
+   "level": "stable",
+   "importance": 0.6141,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 27
+  },
+  {
+   "feature": "FLAG_DOCUMENT_18",
+   "psi": 0.0109,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 312
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_UPDATE_MEAN",
+   "psi": 0.0108,
+   "level": "stable",
+   "importance": 0.1281,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 94
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_MEAN",
+   "psi": 0.0106,
+   "level": "stable",
+   "importance": 0.2129,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 68
+  },
+  {
+   "feature": "INST_COUNT",
+   "psi": 0.0106,
+   "level": "stable",
+   "importance": 0.2115,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 69
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_ATM_CURRENT_MEAN",
+   "psi": 0.0101,
+   "level": "stable",
+   "importance": 0.0803,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 128
+  },
+  {
+   "feature": "FLAG_DOCUMENT_14",
+   "psi": 0.0097,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 309
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_ATM_CURRENT_MAX",
+   "psi": 0.0089,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 436
+  },
+  {
+   "feature": "DAYS_EMPLOYED",
+   "psi": 0.0079,
+   "level": "stable",
+   "importance": 2.5071,
+   "missing_reference": 0.1794,
+   "missing_current": 0.1903,
+   "importance_rank": 5
+  },
+  {
+   "feature": "EXT_SOURCE_3",
+   "psi": 0.0079,
+   "level": "stable",
+   "importance": 1.983,
+   "missing_reference": 0.1984,
+   "missing_current": 0.1778,
+   "importance_rank": 7
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_MICROLOAN_MEAN",
+   "psi": 0.0078,
+   "level": "stable",
+   "importance": 0.3085,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 53
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_YEAR",
+   "psi": 0.0077,
+   "level": "stable",
+   "importance": 0.0152,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 228
+  },
+  {
+   "feature": "BUREAU_DAYS_ENDDATE_FACT_MAX",
+   "psi": 0.0073,
+   "level": "stable",
+   "importance": 0.2564,
+   "missing_reference": 0.2508,
+   "missing_current": 0.2245,
+   "importance_rank": 58
+  },
+  {
+   "feature": "BUREAU_DEBT_TOTAL",
+   "psi": 0.0071,
+   "level": "stable",
+   "importance": 0.1426,
+   "missing_reference": 0.1673,
+   "missing_current": 0.1526,
+   "importance_rank": 87
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MEAN",
+   "psi": 0.0067,
+   "level": "stable",
+   "importance": 0.4785,
+   "missing_reference": 0.4027,
+   "missing_current": 0.4033,
+   "importance_rank": 35
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_MAX",
+   "psi": 0.0067,
+   "level": "stable",
+   "importance": 0.4966,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 34
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_DEBT_MAX",
+   "psi": 0.0065,
+   "level": "stable",
+   "importance": 0.0885,
+   "missing_reference": 0.1673,
+   "missing_current": 0.1526,
+   "importance_rank": 122
+  },
+  {
+   "feature": "BUREAU_COUNT",
+   "psi": 0.0065,
+   "level": "stable",
+   "importance": 0.0419,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 163
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_POS_CURRENT_MAX",
+   "psi": 0.0064,
+   "level": "stable",
+   "importance": 0.0249,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 200
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MAX",
+   "psi": 0.0063,
+   "level": "stable",
+   "importance": 0.3539,
+   "missing_reference": 0.4027,
+   "missing_current": 0.4033,
+   "importance_rank": 48
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_POS_CURRENT_MEAN",
+   "psi": 0.0063,
+   "level": "stable",
+   "importance": 0.006,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 276
+  },
+  {
+   "feature": "BUREAU_CREDIT_ACTIVE_CLOSED_MEAN",
+   "psi": 0.0062,
+   "level": "stable",
+   "importance": 0.1661,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 82
+  },
+  {
+   "feature": "CC_AMT_PAYMENT_CURRENT_MEAN",
+   "psi": 0.0059,
+   "level": "stable",
+   "importance": 0.0382,
+   "missing_reference": 0.801,
+   "missing_current": 0.7731,
+   "importance_rank": 176
+  },
+  {
+   "feature": "ORGANIZATION_TYPE",
+   "psi": 0.0058,
+   "level": "stable",
+   "importance": 0.3703,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 45
+  },
+  {
+   "feature": "OWN_CAR_AGE",
+   "psi": 0.0056,
+   "level": "stable",
+   "importance": 0.9463,
+   "missing_reference": 0.6602,
+   "missing_current": 0.6629,
+   "importance_rank": 19
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_OTHER_CURRENT_MEAN",
+   "psi": 0.0055,
+   "level": "stable",
+   "importance": 0.0104,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 248
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_OTHER_CURRENT_MAX",
+   "psi": 0.0055,
+   "level": "stable",
+   "importance": 0.0058,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 278
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_OTHER_CURRENT_MEAN",
+   "psi": 0.0055,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 444
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_OTHER_CURRENT_MAX",
+   "psi": 0.0055,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 445
+  },
+  {
+   "feature": "CC_AMT_PAYMENT_CURRENT_MIN",
+   "psi": 0.0054,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.801,
+   "missing_current": 0.7731,
+   "importance_rank": 441
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_DAY",
+   "psi": 0.0052,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 317
+  },
+  {
+   "feature": "BUREAU_DEBT_CREDIT_RATIO",
+   "psi": 0.0052,
+   "level": "stable",
+   "importance": 1.8114,
+   "missing_reference": 0.1704,
+   "missing_current": 0.156,
+   "importance_rank": 8
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_ATM_CURRENT_MIN",
+   "psi": 0.005,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 435
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_ATM_CURRENT_MIN",
+   "psi": 0.005,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 442
+  },
+  {
+   "feature": "OBS_30_CNT_SOCIAL_CIRCLE",
+   "psi": 0.0047,
+   "level": "stable",
+   "importance": 0.0157,
+   "missing_reference": 0.0033,
+   "missing_current": 0.0006,
+   "importance_rank": 225
+  },
+  {
+   "feature": "DEF_30_CNT_SOCIAL_CIRCLE",
+   "psi": 0.0047,
+   "level": "stable",
+   "importance": 0.1927,
+   "missing_reference": 0.0033,
+   "missing_current": 0.0006,
+   "importance_rank": 74
+  },
+  {
+   "feature": "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "psi": 0.0047,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1351,
+   "missing_current": 0.1241,
+   "importance_rank": 316
+  },
+  {
+   "feature": "DEF_60_CNT_SOCIAL_CIRCLE",
+   "psi": 0.0046,
+   "level": "stable",
+   "importance": 0.2192,
+   "missing_reference": 0.0033,
+   "missing_current": 0.0006,
+   "importance_rank": 66
+  },
+  {
+   "feature": "EXT_SOURCE_MAX",
+   "psi": 0.0046,
+   "level": "stable",
+   "importance": 2.6718,
+   "missing_reference": 0.0006,
+   "missing_current": 0.0001,
+   "importance_rank": 4
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_OTHER_CURRENT_MIN",
+   "psi": 0.0045,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 438
+  },
+  {
+   "feature": "CC_AMT_DRAWINGS_POS_CURRENT_MIN",
+   "psi": 0.0045,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 439
+  },
+  {
+   "feature": "CC_CNT_DRAWINGS_POS_CURRENT_MIN",
+   "psi": 0.0045,
+   "level": "stable",
+   "importance": 0.0133,
+   "missing_reference": 0.8007,
+   "missing_current": 0.7732,
+   "importance_rank": 238
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_MIN",
+   "psi": 0.0043,
+   "level": "stable",
+   "importance": 0.0853,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 125
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_MEAN",
+   "psi": 0.0039,
+   "level": "stable",
+   "importance": 0.4329,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 41
+  },
+  {
+   "feature": "REGION_POPULATION_RELATIVE",
+   "psi": 0.0037,
+   "level": "stable",
+   "importance": 0.1242,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 97
+  },
+  {
+   "feature": "BUREAU_DAYS_CREDIT_ENDDATE_MEAN",
+   "psi": 0.0036,
+   "level": "stable",
+   "importance": 0.1328,
+   "missing_reference": 0.1506,
+   "missing_current": 0.1387,
+   "importance_rank": 93
+  },
+  {
+   "feature": "YEARS_BEGINEXPLUATATION_MODE",
+   "psi": 0.0034,
+   "level": "stable",
+   "importance": 0.1029,
+   "missing_reference": 0.4876,
+   "missing_current": 0.4689,
+   "importance_rank": 108
+  },
+  {
+   "feature": "YEARS_BEGINEXPLUATATION_MEDI",
+   "psi": 0.0034,
+   "level": "stable",
+   "importance": 0.0502,
+   "missing_reference": 0.4876,
+   "missing_current": 0.4689,
+   "importance_rank": 153
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_DEBT_MEAN",
+   "psi": 0.0033,
+   "level": "stable",
+   "importance": 0.0929,
+   "missing_reference": 0.1673,
+   "missing_current": 0.1526,
+   "importance_rank": 117
+  },
+  {
+   "feature": "FLAG_DOCUMENT_11",
+   "psi": 0.0032,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 306
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_DEBT_MIN",
+   "psi": 0.0032,
+   "level": "stable",
+   "importance": 0.0864,
+   "missing_reference": 0.1673,
+   "missing_current": 0.1526,
+   "importance_rank": 124
+  },
+  {
+   "feature": "BUREAU_DEBT_INCOME_RATIO",
+   "psi": 0.0032,
+   "level": "stable",
+   "importance": 0.2174,
+   "missing_reference": 0.1673,
+   "missing_current": 0.1526,
+   "importance_rank": 67
+  },
+  {
+   "feature": "NAME_FAMILY_STATUS",
+   "psi": 0.0031,
+   "level": "stable",
+   "importance": 0.4468,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 38
+  },
+  {
+   "feature": "BUREAU_CNT_CREDIT_PROLONG_MIN",
+   "psi": 0.0031,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 324
+  },
+  {
+   "feature": "FLOORSMAX_MEDI",
+   "psi": 0.0029,
+   "level": "stable",
+   "importance": 0.0718,
+   "missing_reference": 0.4971,
+   "missing_current": 0.4784,
+   "importance_rank": 132
+  },
+  {
+   "feature": "TOTALAREA_MODE",
+   "psi": 0.0029,
+   "level": "stable",
+   "importance": 0.0719,
+   "missing_reference": 0.4825,
+   "missing_current": 0.4641,
+   "importance_rank": 131
+  },
+  {
+   "feature": "LIVINGAREA_AVG",
+   "psi": 0.0028,
+   "level": "stable",
+   "importance": 0.0984,
+   "missing_reference": 0.5019,
+   "missing_current": 0.4832,
+   "importance_rank": 116
+  },
+  {
+   "feature": "APARTMENTS_AVG",
+   "psi": 0.0027,
+   "level": "stable",
+   "importance": 0.1957,
+   "missing_reference": 0.507,
+   "missing_current": 0.4901,
+   "importance_rank": 71
+  },
+  {
+   "feature": "FLAG_DOCUMENT_15",
+   "psi": 0.0027,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 310
+  },
+  {
+   "feature": "BUREAU_NB_ACTIFS",
+   "psi": 0.0027,
+   "level": "stable",
+   "importance": 0.3709,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 44
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_LIMIT_MAX",
+   "psi": 0.0023,
+   "level": "stable",
+   "importance": 0.1257,
+   "missing_reference": 0.2117,
+   "missing_current": 0.2192,
+   "importance_rank": 95
+  },
+  {
+   "feature": "OCCUPATION_TYPE",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.2269,
+   "missing_reference": 0.3128,
+   "missing_current": 0.3201,
+   "importance_rank": 65
+  },
+  {
+   "feature": "YEARS_BUILD_MODE",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.034,
+   "missing_reference": 0.6648,
+   "missing_current": 0.6528,
+   "importance_rank": 181
+  },
+  {
+   "feature": "ELEVATORS_MEDI",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.0611,
+   "missing_reference": 0.5326,
+   "missing_current": 0.5168,
+   "importance_rank": 138
+  },
+  {
+   "feature": "WALLSMATERIAL_MODE",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.0481,
+   "missing_reference": 0.508,
+   "missing_current": 0.4902,
+   "importance_rank": 156
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_CASH LOAN (NON-EARMARKED)_MEAN",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 348
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_CREDIT CARD_MEAN",
+   "psi": 0.0021,
+   "level": "stable",
+   "importance": 0.0059,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 277
+  },
+  {
+   "feature": "BASEMENTAREA_AVG",
+   "psi": 0.002,
+   "level": "stable",
+   "importance": 0.0573,
+   "missing_reference": 0.5847,
+   "missing_current": 0.5671,
+   "importance_rank": 144
+  },
+  {
+   "feature": "ENTRANCES_AVG",
+   "psi": 0.002,
+   "level": "stable",
+   "importance": 0.0657,
+   "missing_reference": 0.5031,
+   "missing_current": 0.4837,
+   "importance_rank": 135
+  },
+  {
+   "feature": "REGION_RATING_CLIENT",
+   "psi": 0.0019,
+   "level": "stable",
+   "importance": 0.2519,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 60
+  },
+  {
+   "feature": "NAME_EDUCATION_TYPE",
+   "psi": 0.0018,
+   "level": "stable",
+   "importance": 1.267,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 14
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_LIMIT_MEAN",
+   "psi": 0.0017,
+   "level": "stable",
+   "importance": 0.0604,
+   "missing_reference": 0.2117,
+   "missing_current": 0.2192,
+   "importance_rank": 139
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_CONSUMER CREDIT_MEAN",
+   "psi": 0.0017,
+   "level": "stable",
+   "importance": 0.0542,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 147
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_MORTGAGE_MEAN",
+   "psi": 0.0017,
+   "level": "stable",
+   "importance": 0.2898,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 54
+  },
+  {
+   "feature": "ANNUITY_INCOME_RATIO",
+   "psi": 0.0017,
+   "level": "stable",
+   "importance": 0.6069,
+   "missing_reference": 0.0,
+   "missing_current": 0.0005,
+   "importance_rank": 28
+  },
+  {
+   "feature": "FLAG_PHONE",
+   "psi": 0.0016,
+   "level": "stable",
+   "importance": 0.0081,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 255
+  },
+  {
+   "feature": "CNT_FAM_MEMBERS",
+   "psi": 0.0016,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 291
+  },
+  {
+   "feature": "FLOORSMIN_MEDI",
+   "psi": 0.0015,
+   "level": "stable",
+   "importance": 0.0126,
+   "missing_reference": 0.6785,
+   "missing_current": 0.6661,
+   "importance_rank": 243
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_LOAN FOR WORKING CAPITAL REPLENISHMENT_MEAN",
+   "psi": 0.0015,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 353
+  },
+  {
+   "feature": "DAYS_REGISTRATION",
+   "psi": 0.0014,
+   "level": "stable",
+   "importance": 0.2312,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 64
+  },
+  {
+   "feature": "HOUR_APPR_PROCESS_START",
+   "psi": 0.0014,
+   "level": "stable",
+   "importance": 0.0208,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 212
+  },
+  {
+   "feature": "EMERGENCYSTATE_MODE",
+   "psi": 0.0014,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.4739,
+   "missing_current": 0.4556,
+   "importance_rank": 298
+  },
+  {
+   "feature": "LANDAREA_AVG",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0834,
+   "missing_reference": 0.5934,
+   "missing_current": 0.5796,
+   "importance_rank": 126
+  },
+  {
+   "feature": "NONLIVINGAREA_AVG",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0457,
+   "missing_reference": 0.5513,
+   "missing_current": 0.5351,
+   "importance_rank": 158
+  },
+  {
+   "feature": "BUREAU_CREDIT_DAY_OVERDUE_MEAN",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 320
+  },
+  {
+   "feature": "BUREAU_CREDIT_DAY_OVERDUE_MAX",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 322
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MEAN",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0154,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 226
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MAX",
+   "psi": 0.0013,
+   "level": "stable",
+   "importance": 0.0826,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 127
+  },
+  {
+   "feature": "COMMONAREA_AVG",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0276,
+   "missing_reference": 0.6984,
+   "missing_current": 0.6872,
+   "importance_rank": 191
+  },
+  {
+   "feature": "BUREAU_CREDIT_DAY_OVERDUE_MIN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 321
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_LIMIT_MIN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.2117,
+   "missing_current": 0.2192,
+   "importance_rank": 326
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_SUM_OVERDUE_MIN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 327
+  },
+  {
+   "feature": "BUREAU_CREDIT_ACTIVE_SOLD_MEAN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 343
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_ANOTHER TYPE OF LOAN_MEAN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 347
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_CAR LOAN_MEAN",
+   "psi": 0.0012,
+   "level": "stable",
+   "importance": 0.0422,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 162
+  },
+  {
+   "feature": "HOUSETYPE_MODE",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.5013,
+   "missing_current": 0.4846,
+   "importance_rank": 297
+  },
+  {
+   "feature": "BUREAU_CREDIT_ACTIVE_BAD DEBT_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 342
+  },
+  {
+   "feature": "BUREAU_CREDIT_CURRENCY_CURRENCY 2_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 344
+  },
+  {
+   "feature": "BUREAU_CREDIT_CURRENCY_CURRENCY 3_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 345
+  },
+  {
+   "feature": "BUREAU_CREDIT_CURRENCY_CURRENCY 4_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 346
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_INTERBANK CREDIT_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 349
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_LOAN FOR BUSINESS DEVELOPMENT_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 350
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_LOAN FOR PURCHASE OF SHARES (MARGIN LENDING)_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 351
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_LOAN FOR THE PURCHASE OF EQUIPMENT_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 352
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_MOBILE OPERATOR LOAN_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 354
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_REAL ESTATE LOAN_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 355
+  },
+  {
+   "feature": "BUREAU_CREDIT_TYPE_UNKNOWN TYPE OF LOAN_MEAN",
+   "psi": 0.0011,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.1433,
+   "missing_current": 0.1318,
+   "importance_rank": 356
+  },
+  {
+   "feature": "NAME_INCOME_TYPE",
+   "psi": 0.001,
+   "level": "stable",
+   "importance": 0.271,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 56
+  },
+  {
+   "feature": "NAME_HOUSING_TYPE",
+   "psi": 0.0009,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 286
+  },
+  {
+   "feature": "DAYS_BIRTH",
+   "psi": 0.0009,
+   "level": "stable",
+   "importance": 1.1926,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 16
+  },
+  {
+   "feature": "REG_REGION_NOT_LIVE_REGION",
+   "psi": 0.0009,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 292
+  },
+  {
+   "feature": "FLAG_DOCUMENT_19",
+   "psi": 0.0009,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 313
+  },
+  {
+   "feature": "CNT_CHILDREN",
+   "psi": 0.0008,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 285
+  },
+  {
+   "feature": "FLAG_EMP_PHONE",
+   "psi": 0.0008,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 288
+  },
+  {
+   "feature": "CODE_GENDER",
+   "psi": 0.0007,
+   "level": "stable",
+   "importance": 1.4185,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 11
+  },
+  {
+   "feature": "FLAG_DOCUMENT_20",
+   "psi": 0.0007,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 314
+  },
+  {
+   "feature": "NONLIVINGAPARTMENTS_AVG",
+   "psi": 0.0006,
+   "level": "stable",
+   "importance": 0.0285,
+   "missing_reference": 0.694,
+   "missing_current": 0.6841,
+   "importance_rank": 190
+  },
+  {
+   "feature": "FONDKAPREMONT_MODE",
+   "psi": 0.0006,
+   "level": "stable",
+   "importance": 0.0073,
+   "missing_reference": 0.6838,
+   "missing_current": 0.6728,
+   "importance_rank": 263
+  },
+  {
+   "feature": "FLAG_DOCUMENT_8",
+   "psi": 0.0006,
+   "level": "stable",
+   "importance": 0.0065,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 270
+  },
+  {
+   "feature": "POS_DPD_FLAG",
+   "psi": 0.0004,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 457
+  },
+  {
+   "feature": "REG_REGION_NOT_WORK_REGION",
+   "psi": 0.0003,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 293
+  },
+  {
+   "feature": "LIVE_CITY_NOT_WORK_CITY",
+   "psi": 0.0003,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 296
+  },
+  {
+   "feature": "FLAG_DOCUMENT_21",
+   "psi": 0.0003,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 315
+  },
+  {
+   "feature": "FLAG_WORK_PHONE",
+   "psi": 0.0002,
+   "level": "stable",
+   "importance": 0.0892,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 120
+  },
+  {
+   "feature": "REG_CITY_NOT_WORK_CITY",
+   "psi": 0.0002,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 295
+  },
+  {
+   "feature": "BUREAU_OVERDUE_FLAG",
+   "psi": 0.0002,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 456
+  },
+  {
+   "feature": "FLAG_OWN_REALTY",
+   "psi": 0.0001,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 284
+  },
+  {
+   "feature": "FLAG_DOCUMENT_7",
+   "psi": 0.0001,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 303
+  },
+  {
+   "feature": "FLAG_DOCUMENT_9",
+   "psi": 0.0001,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 304
+  },
+  {
+   "feature": "FLAG_DOCUMENT_17",
+   "psi": 0.0001,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 311
+  },
+  {
+   "feature": "FLAG_OWN_CAR",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.1028,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 109
+  },
+  {
+   "feature": "FLAG_MOBIL",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 287
+  },
+  {
+   "feature": "FLAG_CONT_MOBILE",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 289
+  },
+  {
+   "feature": "LIVE_REGION_NOT_WORK_REGION",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 294
+  },
+  {
+   "feature": "REG_CITY_NOT_LIVE_CITY",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.1251,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 96
+  },
+  {
+   "feature": "FLAG_DOCUMENT_2",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 299
+  },
+  {
+   "feature": "FLAG_DOCUMENT_4",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 300
+  },
+  {
+   "feature": "FLAG_DOCUMENT_5",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 301
+  },
+  {
+   "feature": "FLAG_DOCUMENT_6",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 302
+  },
+  {
+   "feature": "FLAG_DOCUMENT_10",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 305
+  },
+  {
+   "feature": "FLAG_DOCUMENT_12",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 307
+  },
+  {
+   "feature": "BUREAU_AMT_CREDIT_MAX_OVERDUE_MIN",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0207,
+   "missing_reference": 0.4027,
+   "missing_current": 0.4033,
+   "importance_rank": 213
+  },
+  {
+   "feature": "CC_DPD_FLAG",
+   "psi": 0.0,
+   "level": "stable",
+   "importance": 0.0,
+   "missing_reference": 0.0,
+   "missing_current": 0.0,
+   "importance_rank": 458
+  }
+ ],
+ "sensitivity": [
+  {
+   "n": 50,
+   "strong_mean": 90.0,
+   "moderate_mean": 113.4,
+   "probability_psi_mean": 0.20612
+  },
+  {
+   "n": 100,
+   "strong_mean": 11.3,
+   "moderate_mean": 78.5,
+   "probability_psi_mean": 0.09554
+  },
+  {
+   "n": 200,
+   "strong_mean": 1.3,
+   "moderate_mean": 10.1,
+   "probability_psi_mean": 0.04499
+  },
+  {
+   "n": 500,
+   "strong_mean": 0.0,
+   "moderate_mean": 0.9,
+   "probability_psi_mean": 0.02225
+  },
+  {
+   "n": 1000,
+   "strong_mean": 0.0,
+   "moderate_mean": 0.0,
+   "probability_psi_mean": 0.007950000000000002
+  },
+  {
+   "n": 2000,
+   "strong_mean": 0.0,
+   "moderate_mean": 0.0,
+   "probability_psi_mean": 0.004280000000000001
+  },
+  {
+   "n": 5000,
+   "strong_mean": 0.0,
+   "moderate_mean": 0.0,
+   "probability_psi_mean": 0.00156
+  }
+ ],
+ "evidently": {
+  "ks": {
+   "drifted_columns": 29,
+   "n_columns": 31,
+   "drifted": [
+    "EXT_SOURCE_MEAN",
+    "EXT_SOURCE_MIN",
+    "CREDIT_TERM",
+    "EXT_SOURCE_MAX",
+    "DAYS_EMPLOYED",
+    "GOODS_CREDIT_RATIO",
+    "EXT_SOURCE_3",
+    "BUREAU_DEBT_CREDIT_RATIO",
+    "PREV_DAYS_LAST_DUE_1ST_VERSION_MAX",
+    "EXT_SOURCE_1",
+    "CODE_GENDER",
+    "INST_PAYMENT_RATIO",
+    "AMT_ANNUITY",
+    "NAME_EDUCATION_TYPE",
+    "CC_CNT_DRAWINGS_ATM_CURRENT_MEAN",
+    "PREV_NAME_CONTRACT_STATUS_REFUSED_MEAN",
+    "INST_IMPAYE_MOYEN",
+    "OWN_CAR_AGE",
+    "PREV_AMT_DOWN_PAYMENT_MAX",
+    "INST_AMT_PAYMENT_MIN",
+    "AMT_GOODS_PRICE",
+    "INST_AMT_PAYMENT_MEAN",
+    "CC_UTILISATION_MEAN",
+    "BUREAU_DAYS_CREDIT_MAX",
+    "POS_COUNT",
+    "ANNUITY_INCOME_RATIO",
+    "EXT_SOURCE_2",
+    "BUREAU_DAYS_CREDIT_ENDDATE_MAX",
+    "probability"
+   ]
+  },
+  "psi": {
+   "drifted_columns": 3,
+   "n_columns": 31,
+   "drifted": [
+    "CREDIT_TERM",
+    "OWN_CAR_AGE",
+    "AMT_GOODS_PRICE"
+   ]
+  }
+ },
+ "distributions_shown": [
+  "CREDIT_TERM",
+  "EXT_SOURCE_1",
+  "PREV_DAYS_LAST_DUE_1ST_VERSION_MAX",
+  "EXT_SOURCE_MEAN",
+  "NAME_CONTRACT_TYPE",
+  "DAYS_BIRTH"
+ ]
+}

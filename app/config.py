@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     monitoring_interval_s: float = Field(
         300, ge=0, description="Intervalle de l'analyse automatique du journal, en secondes (0 : désactivée)")
     monitoring_window_h: float = Field(24, gt=0, description="Période analysée, en heures")
+    monitoring_min_predictions: int = Field(
+        500, ge=1, description="Prédictions minimum pour évaluer la dérive : en dessous, le PSI signale de fausses "
+                               "dérives (voir docs/etude_derive.md)")
 
     # Contrôle d'accès (app/securite.py)
     api_key: SecretStr | None = Field(

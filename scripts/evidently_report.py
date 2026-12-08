@@ -9,11 +9,14 @@ statistique par variable, valeurs manquantes, statistiques descriptives.
   probabilité (produit par scripts/build_reference_profile.py ; reste en local, non versionné).
 - Variables : les plus importantes du modèle (gain LightGBM, models/reference_profile.json), plus la
   probabilité prédite (dérive des scores). Toutes les variables avec --features 0.
-- Tests statistiques : Kolmogorov-Smirnov (numériques) et khi-deux (catégorielles), au seuil de 5 %.
-  Ils tiennent compte de la taille des échantillons, contrairement aux distances (Wasserstein,
-  Jensen-Shannon) qu'Evidently choisit par défaut au-delà de 1 000 lignes de référence, avec un seuil
-  fixe de 0,1 : sur quelques centaines de prédictions, le seul hasard du tirage le dépasse.
-  Autre test, pour toutes les variables : --method (ex. psi, wasserstein, jensenshannon).
+- Test de dérive choisi selon le volume de production analysé (--method auto, défaut) :
+  - moins de 1 000 prédictions : tests statistiques, Kolmogorov-Smirnov (numériques) et khi-deux
+    (catégorielles), au seuil de 5 % ; ils tiennent compte de la taille de l'échantillon, alors qu'une
+    distance à seuil fixe (Wasserstein, choisie par Evidently dès 1 000 lignes de référence) signale de
+    fausses dérives sur quelques centaines de prédictions ;
+  - à partir de 1 000 : PSI (seuil 0,1). Sur de gros volumes, les tests statistiques détectent la moindre
+    différence sans importance pratique (29 variables sur 31 sur les 48 744 clients de l'étude).
+  Voir docs/etude_derive.md. Autres choix : --method tests, psi, wasserstein, jensenshannon...
 
 Evidently 0.7 n'est pas compatible avec pandas 3 (imposé à l'API par le modèle) : ce script
 s'exécute dans un environnement séparé, qui n'a pas besoin du modèle.
@@ -88,16 +91,25 @@ def colonnes_vides(reference: pd.DataFrame, production: pd.DataFrame) -> list[st
 
 
 METHODE_NUMERIQUES, METHODE_CATEGORIELLES = "ks", "chisquare"
+GRAND_ECHANTILLON = 1000     # à partir de ce nombre de prédictions, PSI plutôt que tests statistiques
+
+
+def methode_retenue(methode: str, n_production: int) -> str:
+    """auto -> tests statistiques sous GRAND_ECHANTILLON prédictions, PSI au-delà."""
+    if methode == "auto":
+        return "tests" if n_production < GRAND_ECHANTILLON else "psi"
+    return methode
 
 
 def construire_rapport(reference: pd.DataFrame, production: pd.DataFrame, types: dict[str, str],
-                       methode: str | None = None, part_derive: float = 0.5):
+                       methode: str = "auto", part_derive: float = 0.5):
     colonnes = [c for c in production.columns if c not in colonnes_vides(reference, production)]
     definition = DataDefinition(
         numerical_columns=[c for c in colonnes if types.get(c, "numeric") == "numeric"],
         categorical_columns=[c for c in colonnes if types.get(c) == "categorical"])
-    tests = ({"method": methode} if methode
-             else {"num_method": METHODE_NUMERIQUES, "cat_method": METHODE_CATEGORIELLES})
+    methode = methode_retenue(methode, len(production))
+    tests = ({"num_method": METHODE_NUMERIQUES, "cat_method": METHODE_CATEGORIELLES} if methode == "tests"
+             else {"method": methode})
     rapport = Report([DataDriftPreset(drift_share=part_derive, **tests), DataSummaryPreset()], include_tests=True)
     return rapport.run(
         current_data=Dataset.from_pandas(preparer(production[colonnes], types), data_definition=definition),
@@ -123,11 +135,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--db", type=Path, default=JOURNAL, help=f"journal SQLite (défaut : {JOURNAL.relative_to(RACINE)})")
     parser.add_argument("--reference", type=Path, default=REFERENCE, help="échantillon de référence (CSV)")
+    parser.add_argument("--current", type=Path,
+                        help="clients à analyser en CSV (ex. data/production_simulee.csv.gz), à la place du journal")
     parser.add_argument("--hours", type=float, default=24 * 7, help="période analysée, en heures (défaut : 7 jours)")
     parser.add_argument("--features", type=int, default=30,
                         help="nombre de variables suivies, par importance décroissante (0 : toutes ; défaut : 30)")
-    parser.add_argument("--method", help="test imposé à toutes les variables (ex. psi, wasserstein) ; "
-                                         "défaut : Kolmogorov-Smirnov et khi-deux")
+    parser.add_argument("--method", default="auto",
+                        help="auto (défaut) : tests statistiques sous 1 000 prédictions, PSI au-delà ; "
+                             "tests : Kolmogorov-Smirnov et khi-deux ; ou un test d'Evidently (psi, wasserstein...)")
     parser.add_argument("--drift-share", type=float, default=0.5,
                         help="part des variables en dérive à partir de laquelle le jeu de données dérive (défaut : 0.5)")
     parser.add_argument("--min-predictions", type=int, default=50, help="prédictions minimum sur la période (défaut : 50)")
@@ -135,21 +150,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", type=Path, help="écrit aussi le rapport Evidently complet en JSON")
     args = parser.parse_args(argv)
 
-    for chemin, aide in [(args.db, "lancer l'API pour créer le journal"),
-                         (args.reference, "python scripts/build_reference_profile.py <dossier des CSV>")]:
+    source = ((args.current, "python scripts/simulate_production.py <dossier des CSV>") if args.current
+              else (args.db, "lancer l'API pour créer le journal"))
+    for chemin, aide in [source, (args.reference, "python scripts/build_reference_profile.py <dossier des CSV>")]:
         if not chemin.exists():
             print(f"Fichier introuvable : {chemin} ({aide})", file=sys.stderr)
             return 2
 
     colonnes = variables_suivies(args.features) + [PROBABILITE]
-    production = donnees_de_production(Journal(args.db), args.hours, colonnes)
-    if len(production) < args.min_predictions:
-        print(f"{len(production)} prédictions sur les {args.hours:g} dernières heures : "
-              f"{args.min_predictions} nécessaires pour un rapport fiable", file=sys.stderr)
-        return 2
     # round_trip : relit exactement les nombres écrits (le lecteur rapide par défaut peut différer
     # au dernier chiffre, et des valeurs égales en production ne le seraient plus en référence)
-    reference = pd.read_csv(args.reference, usecols=colonnes, low_memory=False, float_precision="round_trip")
+    lire = lambda chemin: pd.read_csv(chemin, usecols=colonnes, low_memory=False, float_precision="round_trip")  # noqa: E731
+    if args.current:
+        production, periode = lire(args.current)[colonnes], args.current.name
+    else:
+        production = donnees_de_production(Journal(args.db), args.hours, colonnes)
+        periode = f"{args.hours:g} dernières heures"
+    if len(production) < args.min_predictions:
+        print(f"{len(production)} prédictions ({periode}) : "
+              f"{args.min_predictions} nécessaires pour un rapport fiable", file=sys.stderr)
+        return 2
+    reference = lire(args.reference)
 
     snapshot = construire_rapport(reference, production, types_des_variables(), args.method, args.drift_share)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -161,8 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     vides = colonnes_vides(reference, production)
     en_derive = [c for c in colonnes if bilan["columns"].get(c, {}).get("drift")]
     derive = bilan["drifted_share"] >= bilan["drift_share_threshold"]
-    print(f"Référence : {len(reference)} clients ; production : {len(production)} prédictions "
-          f"({args.hours:g} dernières heures)")
+    print(f"Référence : {len(reference)} clients ; production : {len(production)} prédictions ({periode})")
     print(f"Variables en dérive : {bilan['drifted_columns']}/{len(bilan['columns'])} ({bilan['drifted_share']:.0%}) : "
           f"{', '.join(en_derive) or 'aucune'}")
     if vides:
@@ -170,6 +190,9 @@ def main(argv: list[str] | None = None) -> int:
     if PROBABILITE in bilan["columns"]:
         print(f"Dérive des probabilités prédites : {'OUI' if bilan['columns'][PROBABILITE]['drift'] else 'non'} "
               f"({bilan['columns'][PROBABILITE]['method']})")
+    methode = methode_retenue(args.method, len(production))
+    print(f"Test de dérive : {'Kolmogorov-Smirnov / khi-deux' if methode == 'tests' else methode}"
+          f"{' (choisi selon le volume)' if args.method == 'auto' else ''}")
     print(f"Dérive du jeu de données : {'OUI' if derive else 'non'} (seuil {bilan['drift_share_threshold']:.0%})")
     print(f"Rapport : {args.output}")
     return 1 if derive else 0
