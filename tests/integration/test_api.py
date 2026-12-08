@@ -1,6 +1,10 @@
 """Tests d'intégration : requêtes HTTP sur l'API complète (en mémoire), avec le vrai modèle."""
-import pytest
+import json
 
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
 from app.model import predict_proba
 from app.schemas import CHAMPS_OBLIGATOIRES, JOURS_PAR_AN
 
@@ -117,6 +121,17 @@ def test_predict_mauvais_type_rejete(client, examples, variable, valeur):
     assert _champs_en_erreur(client.post("/predict", json=features)) == {variable}
 
 
+
+@pytest.mark.parametrize("litteral", ["NaN", "Infinity", "-Infinity"])
+@pytest.mark.parametrize("variable", ["AMT_INCOME_TOTAL", "AMT_GOODS_PRICE", "BUREAU_COUNT"])
+def test_predict_nombre_non_fini_rejete(client, examples, variable, litteral):
+    """Le parseur JSON de Python accepte NaN et Infinity (hors norme JSON) : l'API doit
+    répondre 422 avec un corps JSON valide, et non 200 ou 500."""
+    corps = json.dumps({**examples["clients"][0], variable: 0}).replace(f'"{variable}": 0', f'"{variable}": {litteral}')
+    response = client.post("/predict", content=corps, headers={"Content-Type": "application/json"})
+    assert _champs_en_erreur(response) == {variable}
+    assert response.json()["detail"][0]["input"] == str(float(litteral.replace("Infinity", "inf")))
+
 def test_predict_corps_non_objet_rejete(client):
     assert client.post("/predict", json=[1, 2, 3]).status_code == 422
 
@@ -143,3 +158,28 @@ def test_seuil_surcharge_par_variable_d_environnement(client, examples, monkeypa
     resultat = client.post("/predict", json=examples["clients"][0]).json()
     assert resultat["threshold"] == pytest.approx(0.99)
     assert resultat["decision"] == "accordé"
+
+
+def test_descriptions_des_variables_dans_swagger(client):
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["ClientFeatures"]
+    assert schema["properties"]["DAYS_BIRTH"]["description"] == "Client's age in days at the time of application"
+    assert set(schema["required"]) == CHAMPS_OBLIGATOIRES
+
+
+def test_model_info_liste_les_modalites(client):
+    features = {f["name"]: f for f in client.get("/model-info").json()["features"]}
+    assert features["CODE_GENDER"]["categories"] == ["F", "M"]
+
+
+@pytest.mark.parametrize("variable, valeur", [
+    ("DECISION_THRESHOLD", "1.5"),
+    ("DECISION_THRESHOLD", "abc"),
+    ("MODEL_PATH", "/chemin/absent/model.joblib"),
+])
+def test_configuration_invalide_empeche_le_demarrage(monkeypatch, variable, valeur):
+    """Une configuration invalide est détectée au démarrage, pas à la première requête."""
+    from pydantic import ValidationError
+    monkeypatch.setenv(variable, valeur)
+    with pytest.raises(ValidationError):
+        with TestClient(app):
+            pass

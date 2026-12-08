@@ -93,3 +93,25 @@ def test_champs_numeriques_bornes_par_gradio():
     with pytest.raises(gr.Error, match="less than minimum"):
         age.preprocess(-5)
     assert age.preprocess(40) == 40
+
+
+@pytest.mark.parametrize("champ, obligatoire, minimum, strictement_positif, maximum", [
+    ("age", True, 18, False, 100),            # DAYS_BIRTH entre -100 et -18 ans, converti en années
+    ("anciennete", False, 0, False, 100),     # DAYS_EMPLOYED entre -100 ans et 0
+    ("revenu", True, 0, True, None),          # AMT_INCOME_TOTAL > 0
+    ("annuite", True, 0, True, None),
+    ("ext_source_1", False, 0, False, 1),
+    ("membres_foyer", False, 1, False, None),
+    ("genre", True, None, False, None),       # catégorielle obligatoire
+    ("credit", False, 0, True, None),         # pas une variable du modèle : règle propre au formulaire
+])
+def test_regles_deduites_de_l_api(champ, obligatoire, minimum, strictement_positif, maximum):
+    r = REGLES[champ]
+    assert (r.obligatoire, r.minimum, r.strictement_positif, r.maximum) ==         (obligatoire, minimum, strictement_positif, maximum)
+
+
+def test_regles_suivent_les_bornes_de_l_api(monkeypatch):
+    """Modifier une borne de l'API modifie la règle du formulaire : une seule source de vérité."""
+    import app.ui as ui
+    monkeypatch.setitem(ui.BORNES, "AMT_INCOME_TOTAL", {"ge": 1000})
+    assert ui.regle("revenu").minimum == 1000 and not ui.regle("revenu").strictement_positif

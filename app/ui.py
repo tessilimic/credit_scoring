@@ -10,16 +10,17 @@ from dataclasses import dataclass
 import gradio as gr
 from pydantic import ValidationError
 
-from app.features import CHAMPS_FORMULAIRE, features_vers_formulaire, formulaire_vers_features
+from app.features import (CHAMPS_DIRECTS, CHAMPS_EN_ANNEES, CHAMPS_FORMULAIRE, features_vers_formulaire,
+                          formulaire_vers_features, jours_vers_annees)
 from app.model import MODELS_DIR, categories, load_metadata, score
-from app.schemas import ClientFeatures
+from app.schemas import BORNES, CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures
 
 NOUVEAU = "Nouveau client (sans historique de crédit)"
 
 
 @dataclass(frozen=True)
 class Regle:
-    """Libellé et contraintes d'un champ du formulaire (mêmes règles que l'API, en unités lisibles)."""
+    """Libellé et contraintes d'un champ du formulaire, en unités lisibles."""
     libelle: str
     obligatoire: bool = False
     minimum: float | None = None
@@ -28,29 +29,58 @@ class Regle:
     info: str | None = None
 
 
-REGLES = {
-    "ext_source_1": Regle("Score externe 1", minimum=0, maximum=1),
-    "ext_source_2": Regle("Score externe 2", minimum=0, maximum=1),
-    "ext_source_3": Regle("Score externe 3", minimum=0, maximum=1),
-    "credit": Regle("Montant du crédit", minimum=0, strictement_positif=True),
-    "annuite": Regle("Annuité", obligatoire=True, minimum=0, strictement_positif=True),
-    "prix_bien": Regle("Prix du bien financé", minimum=0, strictement_positif=True),
-    "type_contrat": Regle("Type de contrat", obligatoire=True),
-    "age": Regle("Âge (années)", obligatoire=True, minimum=18, maximum=100),
-    "anciennete": Regle("Ancienneté dans l'emploi (années)", minimum=0, maximum=100, info="Vide = sans emploi"),
-    "revenu": Regle("Revenu annuel", obligatoire=True, minimum=0, strictement_positif=True),
-    "type_revenu": Regle("Type de revenu"),
-    "etudes": Regle("Niveau d'études"),
-    "genre": Regle("Genre", obligatoire=True),
-    "situation_familiale": Regle("Situation familiale"),
-    "membres_foyer": Regle("Membres du foyer", minimum=1),
-    "enfants": Regle("Enfants", minimum=0),
-    "logement": Regle("Logement"),
-    "proprietaire": Regle("Propriétaire (Y/N)"),
-    "vehicule": Regle("Véhicule (Y/N)"),
-    "age_vehicule": Regle("Âge du véhicule (années)", minimum=0, info="Vide = pas de véhicule"),
+# Libellés (et aide) des champs. Les contraintes, elles, sont déduites des règles de l'API.
+LIBELLES = {
+    "ext_source_1": ("Score externe 1", None),
+    "ext_source_2": ("Score externe 2", None),
+    "ext_source_3": ("Score externe 3", None),
+    "credit": ("Montant du crédit", None),
+    "annuite": ("Annuité", None),
+    "prix_bien": ("Prix du bien financé", None),
+    "type_contrat": ("Type de contrat", None),
+    "age": ("Âge (années)", None),
+    "anciennete": ("Ancienneté dans l'emploi (années)", "Vide = sans emploi"),
+    "revenu": ("Revenu annuel", None),
+    "type_revenu": ("Type de revenu", None),
+    "etudes": ("Niveau d'études", None),
+    "genre": ("Genre", None),
+    "situation_familiale": ("Situation familiale", None),
+    "membres_foyer": ("Membres du foyer", None),
+    "enfants": ("Enfants", None),
+    "logement": ("Logement", None),
+    "proprietaire": ("Propriétaire (Y/N)", None),
+    "vehicule": ("Véhicule (Y/N)", None),
+    "age_vehicule": ("Âge du véhicule (années)", "Vide = pas de véhicule"),
 }
-SCORES_EXTERNES = ("ext_source_1", "ext_source_2", "ext_source_3")
+
+
+def regle(champ: str) -> Regle:
+    """Contraintes d'un champ, déduites des règles de l'API (BORNES, CHAMPS_OBLIGATOIRES de
+    app/schemas.py) : une seule source de vérité, convertie dans les unités du formulaire."""
+    libelle, info = LIBELLES[champ]
+    if champ == "credit":
+        # Pas une variable du modèle, mais les ratios qui en dépendent (CREDIT_TERM...) doivent être > 0
+        return Regle(libelle, minimum=0, strictement_positif=True, info=info)
+    if champ in CHAMPS_EN_ANNEES:
+        variable = CHAMPS_EN_ANNEES[champ]
+        bornes = BORNES.get(variable, {})
+        # Jours négatifs -> années positives : la borne haute en jours devient la borne basse en années
+        return Regle(
+            libelle, obligatoire=variable in CHAMPS_OBLIGATOIRES, info=info,
+            minimum=jours_vers_annees(bornes["le"]) if "le" in bornes else None,
+            maximum=jours_vers_annees(bornes["ge"]) if "ge" in bornes else None,
+        )
+    variable = CHAMPS_DIRECTS[champ]
+    bornes = BORNES.get(variable, {})
+    return Regle(
+        libelle, obligatoire=variable in CHAMPS_OBLIGATOIRES, info=info,
+        minimum=bornes.get("ge", bornes.get("gt")), strictement_positif="gt" in bornes,
+        maximum=bornes.get("le"),
+    )
+
+
+REGLES = {champ: regle(champ) for champ in CHAMPS_FORMULAIRE}
+CHAMPS_SCORES_EXTERNES = tuple(c for c, v in CHAMPS_DIRECTS.items() if v in SCORES_EXTERNES)
 
 # Valeurs proposées pour un nouveau client (montants dans la devise du jeu de données)
 VALEURS_NOUVEAU = {
@@ -99,7 +129,7 @@ def verifier_formulaire(saisie: dict) -> list[str]:
             erreurs.append(f"« {regle.libelle} » doit être au moins {regle.minimum:g} (saisi : {valeur:g}).")
         if regle.maximum is not None and valeur > regle.maximum:
             erreurs.append(f"« {regle.libelle} » doit être au plus {regle.maximum:g} (saisi : {valeur:g}).")
-    if all(saisie.get(c) is None for c in SCORES_EXTERNES):
+    if all(saisie.get(c) is None for c in CHAMPS_SCORES_EXTERNES):
         erreurs.append("Au moins un score externe est obligatoire.")
     return erreurs
 
@@ -135,7 +165,7 @@ def evaluer(depart: str, *valeurs) -> tuple[str, dict, dict]:
     if erreurs := verifier_formulaire(saisie):
         raise gr.Error("\n".join(erreurs), title="Saisie invalide")
 
-    variables = {f["name"] for f in load_metadata()["features"]}
+    variables = set(load_metadata().feature_names)
     features = formulaire_vers_features(saisie, base=profils()[depart], variables=variables)
     try:
         # Mêmes règles que l'API (dernier filet de sécurité, ex. variable dérivée incohérente)

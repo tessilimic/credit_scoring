@@ -5,7 +5,7 @@ Pas d'appel HTTP ni d'inférence : seules les métadonnées du modèle sont lues
 import numpy as np
 import pytest
 
-from app.model import build_frame, decide, get_threshold, load_metadata
+from app.model import build_frame, categories, decide, get_threshold, load_metadata
 
 
 @pytest.mark.parametrize("proba, attendu", [
@@ -21,7 +21,7 @@ def test_decide(proba, attendu):
 
 
 def test_get_threshold_par_defaut():
-    assert get_threshold() == pytest.approx(load_metadata()["decision_threshold"])
+    assert get_threshold() == pytest.approx(load_metadata().decision_threshold)
 
 
 def test_get_threshold_surcharge(monkeypatch):
@@ -29,20 +29,12 @@ def test_get_threshold_surcharge(monkeypatch):
     assert get_threshold() == pytest.approx(0.3)
 
 
-def test_metadata_coherentes():
-    meta = load_metadata()
-    noms = [f["name"] for f in meta["features"]]
-    assert meta["n_features"] == len(noms) == len(set(noms))
-    assert {f["type"] for f in meta["features"]} <= {"numeric", "categorical"}
-    assert 0 < meta["decision_threshold"] < 1
-
-
 def test_build_frame_colonnes_et_types():
-    features = load_metadata()["features"]
+    meta = load_metadata()
     df = build_frame([{"AMT_INCOME_TOTAL": 100000, "CODE_GENDER": "F"}])
 
-    assert list(df.columns) == [f["name"] for f in features]
-    numeriques = [f["name"] for f in features if f["type"] == "numeric"]
+    assert list(df.columns) == meta.feature_names
+    numeriques = [f.name for f in meta.features if f.type == "numeric"]
     assert all(df[c].dtype == "float64" for c in numeriques)
     assert df.loc[0, "AMT_INCOME_TOTAL"] == 100000.0
     assert df.loc[0, "CODE_GENDER"] == "F"
@@ -64,3 +56,10 @@ def test_build_frame_manquants_en_nan():
 def test_build_frame_plusieurs_clients(examples):
     df = build_frame(examples["clients"])
     assert len(df) == len(examples["clients"])
+
+
+def test_categories():
+    assert categories("NAME_CONTRACT_TYPE") == ["Cash loans", "Revolving loans"]
+    for variable in ("AMT_INCOME_TOTAL", "VARIABLE_INCONNUE"):   # numérique, puis inexistante
+        with pytest.raises(KeyError, match="pas une variable catégorielle"):
+            categories(variable)

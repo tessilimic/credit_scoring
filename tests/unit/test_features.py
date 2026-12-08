@@ -4,7 +4,7 @@ import pytest
 from app.features import CHAMPS_FORMULAIRE, JOURS_PAR_AN, features_vers_formulaire, formulaire_vers_features
 from app.model import load_metadata
 
-VARIABLES = {f["name"] for f in load_metadata()["features"]}
+VARIABLES = set(load_metadata().feature_names)
 
 
 def _egal(a, b):

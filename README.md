@@ -23,15 +23,18 @@ app/                      code de l'API (FastAPI)
   main.py                 endpoints, et montage de l'interface web sur /ui
   ui.py                   interface web (Gradio)
   features.py             formulaire (unités lisibles) -> variables du modèle (formules du notebook)
+  config.py               paramètres (variables d'environnement) et métadonnées du modèle, validés au démarrage
   model.py                chargement du modèle, préparation des entrées, prédiction
-  schemas.py              schémas d'entrée / sortie (générés depuis model_metadata.json)
+  schemas.py              schémas d'entrée / sortie et règles de validation (générés depuis model_metadata.json)
 models/
   model.joblib            pipeline complet (prétraitement + LightGBM)
   model_metadata.json     variables attendues (ordre, type), seuil, versions des librairies
   input_example.json      clients d'exemple + probabilités de référence (tests)
+  feature_descriptions.json  description de chaque variable (affichée dans Swagger)
 notebooks/                exploration et entraînement
 scripts/
   export_model.py         export du modèle MLflow vers models/
+  build_feature_descriptions.py  génération de models/feature_descriptions.json
   deploy_hf_space.py      déploiement sur le Space Hugging Face (git + LFS)
 deploy/huggingface/       carte (README) du Space Hugging Face
 tests/
@@ -92,15 +95,27 @@ Elles sont définies dans [app/schemas.py](app/schemas.py) et s'appliquent aussi
   (`DAYS_BIRTH`), ancienneté et autres durées `DAYS_*` négatives ou nulles, scores externes entre 0 et 1,
   effectifs positifs ou nuls, ratios du crédit strictement positifs. Ces bornes ont été vérifiées
   sur les données d'entraînement et de test : aucun client réel n'en sort.
-- **Types stricts** : un nombre doit être un nombre JSON (`"150000"` ou `true` sont refusés) ;
+- **Types stricts** : un nombre doit être un nombre JSON fini (`"150000"`, `true`, `NaN` ou
+  `Infinity` sont refusés) ;
   une variable catégorielle n'accepte que les modalités vues à l'entraînement
   (listées par `/model-info`) ; une variable inconnue est refusée.
 
 Ces règles sont testées à chaque niveau : schéma (unitaires), API et formulaire (intégration),
 API déployée (e2e).
 
-Variables d'environnement : `MODEL_PATH`, `MODEL_METADATA_PATH`, `DECISION_THRESHOLD`
-(par défaut, le seuil de `model_metadata.json`).
+Chaque variable est décrite dans Swagger (`/docs`), d'après la documentation officielle du jeu de données.
+
+### Configuration
+
+| Variable d'environnement      | Défaut                             | Validation                    |
+|-------------------------------|------------------------------------|-------------------------------|
+| `MODEL_PATH`                  | `models/model.joblib`              | fichier existant              |
+| `MODEL_METADATA_PATH`         | `models/model_metadata.json`       | fichier existant, contenu cohérent |
+| `FEATURE_DESCRIPTIONS_PATH`   | `models/feature_descriptions.json` | facultatif                    |
+| `DECISION_THRESHOLD`          | seuil de `model_metadata.json` (0.51) | nombre strictement entre 0 et 1 |
+
+Paramètres et métadonnées sont validés par Pydantic au démarrage ([app/config.py](app/config.py)) :
+une valeur invalide empêche l'API de démarrer, avec un message explicite.
 
 
 ## Interface web
@@ -154,6 +169,13 @@ le run avec `--run-id 797c3b406ea8476c948839ec700fc44a`.
 
 Les versions de scikit-learn / LightGBM de `requirements.txt` doivent rester celles de l'entraînement,
 puis relancer `pytest` pour vérifier le modèle exporté.
+
+Si la liste des variables change, régénérer leurs descriptions (un test vérifie que chaque variable
+du modèle est décrite) :
+
+```bash
+python scripts/build_feature_descriptions.py <chemin>/HomeCredit_columns_description.csv
+```
 
 ## Docker
 

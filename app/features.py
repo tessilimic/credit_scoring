@@ -29,7 +29,17 @@ CHAMPS_DIRECTS = {
     "vehicule": "FLAG_OWN_CAR",
     "proprietaire": "FLAG_OWN_REALTY",
 }
-CHAMPS_FORMULAIRE = ["credit", *CHAMPS_DIRECTS, "age", "anciennete"]
+# Champs du formulaire en années -> variable du modèle en jours négatifs (comptés avant la demande)
+CHAMPS_EN_ANNEES = {"age": "DAYS_BIRTH", "anciennete": "DAYS_EMPLOYED"}
+CHAMPS_FORMULAIRE = ["credit", *CHAMPS_DIRECTS, *CHAMPS_EN_ANNEES]
+
+
+def annees_vers_jours(annees: float) -> float:
+    return -annees * JOURS_PAR_AN
+
+
+def jours_vers_annees(jours: float) -> float:
+    return -jours / JOURS_PAR_AN + 0.0  # + 0.0 : évite d'afficher -0
 
 
 def _valeur(v):
@@ -65,10 +75,10 @@ def formulaire_vers_features(saisie: dict, base: dict | None = None,
     for champ, variable in CHAMPS_DIRECTS.items():
         f[variable] = s[champ]
 
-    # Durées : le jeu de données les compte en jours négatifs (avant la demande)
-    f["DAYS_BIRTH"] = -s["age"] * JOURS_PAR_AN if s["age"] is not None else None
+    # Durées : le jeu de données les compte en jours négatifs (avant la demande).
     # Ancienneté vide = sans emploi (dans le notebook, le code 365243 est remplacé par NaN)
-    f["DAYS_EMPLOYED"] = -s["anciennete"] * JOURS_PAR_AN if s["anciennete"] is not None else None
+    for champ, variable in CHAMPS_EN_ANNEES.items():
+        f[variable] = annees_vers_jours(s[champ]) if s[champ] is not None else None
 
     revenu, credit, annuite = s["revenu"], s["credit"], s["annuite"]
     f["CREDIT_INCOME_RATIO"] = _diviser(credit, revenu)
@@ -108,7 +118,6 @@ def features_vers_formulaire(features: dict) -> dict:
 
     # Le montant du crédit n'est pas une variable du modèle : on le retrouve par annuité / CREDIT_TERM
     saisie["credit"] = _diviser(v.get("AMT_ANNUITY"), v.get("CREDIT_TERM"))
-    saisie["age"] = -v["DAYS_BIRTH"] / JOURS_PAR_AN if v.get("DAYS_BIRTH") is not None else None
-    saisie["anciennete"] = (-v["DAYS_EMPLOYED"] / JOURS_PAR_AN
-                            if v.get("DAYS_EMPLOYED") is not None else None)
+    for champ, variable in CHAMPS_EN_ANNEES.items():
+        saisie[champ] = jours_vers_annees(v[variable]) if v.get(variable) is not None else None
     return saisie

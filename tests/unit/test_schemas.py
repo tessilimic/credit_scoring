@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from app.model import load_metadata
 from app.schemas import BORNES, CHAMPS_OBLIGATOIRES, JOURS_PAR_AN, SCORES_EXTERNES, ClientFeatures, Prediction
 
-FEATURES = {f["name"]: f for f in load_metadata()["features"]}
+FEATURES = {f.name: f for f in load_metadata().features}
 
 
 @pytest.fixture
@@ -37,8 +37,8 @@ def test_regles_portent_sur_des_variables_du_modele():
 
 def test_modalites_connues_pour_chaque_categorielle():
     for f in FEATURES.values():
-        if f["type"] == "categorical":
-            assert f["categories"] and "MANQUANT" not in f["categories"]
+        if f.type == "categorical":
+            assert f.categories and "MANQUANT" not in f.categories
 
 
 # ---------- Cas valides ----------
@@ -136,6 +136,19 @@ def test_modalite_inconnue_ou_mauvais_type(client_valide, valeur):
 def test_variable_inconnue_rejetee(client_valide):
     assert _champs_en_erreur({**client_valide, "VARIABLE_INCONNUE": 1}) == {"VARIABLE_INCONNUE"}
 
+
+
+@pytest.mark.parametrize("valeur", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("variable", ["AMT_INCOME_TOTAL", "AMT_GOODS_PRICE", "BUREAU_COUNT"])
+def test_nombre_non_fini_refuse(client_valide, variable, valeur):
+    """NaN et Infinity sont refusés, y compris sur une variable sans bornes (BUREAU_COUNT)."""
+    assert _champs_en_erreur({**client_valide, variable: valeur}) == {variable}
+
+
+def test_descriptions_dans_le_schema():
+    proprietes = ClientFeatures.model_json_schema(by_alias=True)["properties"]
+    assert proprietes["AMT_INCOME_TOTAL"]["description"] == "Income of the client"
+    assert all(p.get("description") for p in proprietes.values())
 
 # ---------- Sortie ----------
 

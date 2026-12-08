@@ -1,4 +1,6 @@
 """Tests de bout en bout de l'API déployée (conteneur Docker ou Space Hugging Face)."""
+import json
+
 import pytest
 
 
@@ -70,3 +72,12 @@ def test_interface_web_disponible(client):
     response = client.get("/ui/")
     assert response.status_code == 200
     assert "gradio" in response.text.lower()
+
+
+@pytest.mark.parametrize("litteral", ["NaN", "Infinity"])
+def test_nombre_non_fini_rejete(client, examples, litteral):
+    corps = json.dumps({**examples["clients"][0], "AMT_GOODS_PRICE": 0}).replace(
+        '"AMT_GOODS_PRICE": 0', f'"AMT_GOODS_PRICE": {litteral}')
+    response = client.post("/predict", content=corps, headers={"Content-Type": "application/json"})
+    assert _champs_en_erreur(response) == {"AMT_GOODS_PRICE"}
+

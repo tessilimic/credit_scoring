@@ -7,16 +7,17 @@ du modèle. Règles de validation (toute requête qui ne les respecte pas est re
   les autres variables sont optionnelles : absentes ou null = manquantes (LightGBM les gère) ;
 - plages de valeurs (BORNES) : vérifiées sur les données d'entraînement et de test, aucun client
   réel n'en sort ;
-- types stricts : un nombre doit être un nombre JSON (pas "150000", ni true) ;
+- types stricts : un nombre doit être un nombre JSON fini (pas "150000", ni true, ni NaN / Infinity) ;
 - variables catégorielles : uniquement les modalités vues à l'entraînement ;
 - aucune variable inconnue.
 """
 import json
+from functools import cache
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
-from app.model import MODELS_DIR, load_metadata
+from app.config import MODELS_DIR, FeatureMetadata, load_feature_descriptions, load_metadata
 
 JOURS_PAR_AN = 365.25
 
@@ -70,30 +71,40 @@ class _ClientBase(BaseModel):
 
     @model_validator(mode="after")
     def _au_moins_un_score_externe(self):
-        valeurs = self.model_dump(by_alias=True)
-        if all(valeurs.get(v) is None for v in SCORES_EXTERNES):
+        attributs = _attributs_par_alias(type(self))
+        if all(getattr(self, attributs[v]) is None for v in SCORES_EXTERNES):
             raise ValueError(f"Au moins un score externe est obligatoire : {', '.join(SCORES_EXTERNES)}")
         return self
 
 
-def _build_client_model() -> type[BaseModel]:
-    champs = {}
-    for i, f in enumerate(load_metadata()["features"]):
-        nom = f["name"]
-        if f["type"] == "numeric":
-            type_python = float
-            contraintes = {"strict": True, **BORNES.get(nom, {})}
-        else:
-            type_python = Literal[tuple(f["categories"])]
-            contraintes = {}
-        obligatoire = nom in CHAMPS_OBLIGATOIRES
-        # Les noms de variables ne sont pas tous des identifiants Python valides
-        # (espaces, "/", ...) : on passe par un alias.
-        champs[f"f{i}"] = (
-            type_python if obligatoire else Optional[type_python],
-            Field(... if obligatoire else None, alias=nom, **contraintes),
-        )
+@cache
+def _attributs_par_alias(modele: type[BaseModel]) -> dict[str, str]:
+    """Nom de la variable (alias) -> nom de l'attribut Python (f0, f1...), calculé une fois."""
+    return {champ.alias: attribut for attribut, champ in modele.model_fields.items()}
 
+
+def _champ(f: FeatureMetadata, description: str | None) -> tuple:
+    """Type et contraintes Pydantic d'une variable du modèle."""
+    if f.type == "numeric":
+        type_python = float
+        # strict : pas de conversion "150000" -> 150000 ni true -> 1.0
+        # allow_inf_nan=False : refuse NaN et Infinity, que le parseur JSON de Python accepte
+        contraintes = {"strict": True, "allow_inf_nan": False, **BORNES.get(f.name, {})}
+    else:
+        type_python = Literal[tuple(f.categories)]
+        contraintes = {}
+    obligatoire = f.name in CHAMPS_OBLIGATOIRES
+    # Les noms de variables ne sont pas tous des identifiants Python valides
+    # (espaces, "/", ...) : on passe par un alias.
+    return (
+        type_python if obligatoire else Optional[type_python],
+        Field(... if obligatoire else None, alias=f.name, description=description, **contraintes),
+    )
+
+
+def _build_client_model() -> type[BaseModel]:
+    descriptions = load_feature_descriptions()
+    champs = {f"f{i}": _champ(f, descriptions.get(f.name)) for i, f in enumerate(load_metadata().features)}
     return create_model("ClientFeatures", __base__=_ClientBase, **champs)
 
 
@@ -106,12 +117,6 @@ class Prediction(BaseModel):
     threshold: float = Field(..., ge=0, le=1, description="Seuil de décision utilisé")
 
 
-class FeatureInfo(BaseModel):
-    name: str
-    type: Literal["numeric", "categorical"]
-    categories: Optional[list[str]] = None
-
-
 class ModelInfo(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
@@ -120,5 +125,5 @@ class ModelInfo(BaseModel):
     decision_threshold: float
     n_features: int
     required_features: list[str]
-    features: list[FeatureInfo]
+    features: list[FeatureMetadata]
     versions: dict[str, str]
