@@ -1,6 +1,7 @@
 # CI/CD de l'API de credit scoring
 #
-#   Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──> build Docker + tests e2e
+#   Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──┬─> build Docker + tests e2e
+#                └─> tests du rapport Evidently (environnement séparé) ─────────────────┘
 #                                                                                              │
 #   Fusion dans main ─────────────────────────────── (mêmes étapes, puis) ────────────────────┴─> Space Hugging Face
 #                                                                                                 (git push LFS + tests e2e)
@@ -139,9 +140,37 @@ jobs:
           name: rapport-couverture
           path: htmlcov/
 
+  evidently:
+    # Evidently n'est pas compatible avec pandas 3 (version de l'API) : environnement séparé
+    name: Tests du rapport Evidently
+    runs-on: ubuntu-latest
+    env:
+      DO_NOT_TRACK: "1"   # pas de télémétrie Evidently
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances (requirements-monitoring.txt)
+        run: pip install -r requirements-monitoring.txt
+
+      - name: Lancer les tests du rapport Evidently
+        run: pytest tests/rapport_evidently --junitxml=reports/evidently.xml
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-evidently
+          path: reports/evidently.xml
+
   docker:
     name: Build Docker et tests e2e
-    needs: coverage
+    needs: [coverage, evidently]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -157,9 +186,23 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Le conteneur refuse de démarrer sans identifiants
+        run: |
+          if timeout 120 docker run --rm ${{ env.IMAGE_NAME }}:ci; then
+            echo "Le conteneur a démarré sans API_KEY ni UI_PASSWORD"; exit 1
+          fi
+
+      - name: Générer des identifiants de test
+        run: |
+          for nom in API_KEY UI_PASSWORD; do
+            valeur=$(openssl rand -hex 24)
+            echo "::add-mask::$valeur"
+            echo "$nom=$valeur" >> "$GITHUB_ENV"
+          done
+
       - name: Démarrer le conteneur
         run: |
-          docker run -d --name api -p 8000:8000 ${{ env.IMAGE_NAME }}:ci
+          docker run -d --name api -p 8000:8000 -e API_KEY -e UI_PASSWORD ${{ env.IMAGE_NAME }}:ci
           for i in $(seq 1 30); do
             if curl -sf http://localhost:8000/health; then echo; echo "API prête"; exit 0; fi
             sleep 2
@@ -214,16 +257,24 @@ jobs:
       - name: Installer Git LFS
         run: git lfs install
 
-      - name: Pousser sur le Space (git + LFS) et attendre son démarrage
+      - name: Pousser sur le Space (git + LFS), copier ses secrets et attendre son démarrage
         id: deploy
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_USERNAME: tessilimic
-        run: python scripts/deploy_hf_space.py --wait
+          API_KEY: ${{ secrets.API_KEY }}
+          UI_PASSWORD: ${{ secrets.UI_PASSWORD }}
+        run: |
+          if [ -z "$API_KEY" ] || [ -z "$UI_PASSWORD" ]; then
+            echo "::error::Secrets API_KEY et UI_PASSWORD à créer dans l'environnement GitHub « huggingface »"; exit 1
+          fi
+          python scripts/deploy_hf_space.py --wait
 
       - name: Tests de bout en bout contre l'API en ligne
         env:
           API_URL: ${{ steps.deploy.outputs.url }}
+          API_KEY: ${{ secrets.API_KEY }}
+          UI_PASSWORD: ${{ secrets.UI_PASSWORD }}
         run: pytest tests/e2e --junitxml=reports/e2e-space.xml
 
       - name: Publier le rapport de tests

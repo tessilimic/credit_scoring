@@ -1,5 +1,6 @@
 """Tests de bout en bout de l'API déployée (conteneur Docker ou Space Hugging Face)."""
 import json
+import os
 
 import pytest
 
@@ -81,3 +82,36 @@ def test_nombre_non_fini_rejete(client, examples, litteral):
     response = client.post("/predict", content=corps, headers={"Content-Type": "application/json"})
     assert _champs_en_erreur(response) == {"AMT_GOODS_PRICE"}
 
+
+
+def test_identifiant_de_requete_renvoye(client, examples):
+    response = client.post("/predict", json=examples["clients"][0], headers={"X-Request-ID": "e2e-trace"})
+    assert response.headers["X-Request-ID"] == "e2e-trace"
+
+
+def test_monitoring_compte_les_appels(client, examples):
+    """Le journal est écrit dans le conteneur : les appels de ces tests y figurent."""
+    client.post("/predict", json=examples["clients"][0])
+    response = client.get("/monitoring", params={"hours": 1})
+    assert response.status_code == 200
+    rapport = response.json()
+    assert rapport["operations"]["n_ok"] >= 1
+    assert rapport["status"] in ("ok", "warning", "critical")
+
+
+@pytest.mark.skipif(not os.getenv("API_KEY"), reason="API_KEY non fournie : API supposée ouverte")
+@pytest.mark.parametrize("cle", [None, "mauvaise-cle-0123456789"])
+def test_prediction_refusee_sans_la_bonne_cle(anonyme, examples, cle):
+    entetes = {"X-API-Key": cle} if cle else {}
+    assert anonyme.post("/predict", json=examples["clients"][0], headers=entetes).status_code == 401
+
+
+@pytest.mark.skipif(not os.getenv("UI_PASSWORD"), reason="UI_PASSWORD non fourni : pages supposées ouvertes")
+@pytest.mark.parametrize("chemin", ["/docs", "/openapi.json", "/ui/"])
+def test_pages_refusees_sans_identifiants(anonyme, chemin):
+    response = anonyme.get(chemin)
+    assert response.status_code == 401 and response.headers["WWW-Authenticate"].startswith("Basic")
+
+
+def test_sante_publique(anonyme):
+    assert anonyme.get("/health").status_code == 200

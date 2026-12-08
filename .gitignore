@@ -8,12 +8,16 @@ htmlcov/
 
 # Environnements virtuels
 .venv/
+.venv-monitoring/
 venv/
 env/
 .env
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Journal des prédictions (données clients)
+logs/
 
 # MLflow
 mlruns/

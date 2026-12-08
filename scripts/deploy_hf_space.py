@@ -5,7 +5,9 @@
    app/, models/) et par la carte du Space (deploy/huggingface/README.md -> README.md).
 3. Suit les fichiers binaires (*.joblib) avec Git LFS : le Hub refuse les binaires en git classique.
 4. Commit + push : Hugging Face reconstruit alors l'image à partir du Dockerfile.
-5. Avec --wait : attend que le Space ait redémarré, et écrit son URL dans $GITHUB_OUTPUT.
+5. Copie dans les secrets du Space les secrets d'accès de l'API présents dans l'environnement
+   (API_KEY, UI_USERNAME, UI_PASSWORD) : l'image refuse de démarrer sans eux.
+6. Avec --wait : attend que le Space ait redémarré, et écrit son URL dans $GITHUB_OUTPUT.
 
 Prérequis : git et git-lfs installés, jeton Hugging Face avec droit d'écriture dans HF_TOKEN.
 
@@ -27,6 +29,11 @@ SPACE_PAR_DEFAUT = "tessilimic/credit_scoring"
 A_ENVOYER = ["Dockerfile", ".dockerignore", "requirements.txt", "app", "models"]
 CARTE_SPACE = RACINE / "deploy" / "huggingface" / "README.md"
 SUIVIS_PAR_LFS = ["*.joblib"]
+SECRETS_DU_SPACE = {
+    "API_KEY": "Clé d'API exigée dans l'en-tête X-API-Key",
+    "UI_USERNAME": "Identifiant de l'interface web et de Swagger",
+    "UI_PASSWORD": "Mot de passe de l'interface web et de Swagger",
+}
 
 ETAPES_EN_COURS = {"BUILDING", "APP_STARTING", "RUNNING_BUILDING", "RUNNING_APP_STARTING"}
 ETAPES_EN_ERREUR = {"BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"}
@@ -70,6 +77,20 @@ def synchroniser(depot: Path) -> None:
         else:
             shutil.copy2(source, depot / nom)
     shutil.copy2(CARTE_SPACE, depot / "README.md")
+
+
+def synchroniser_secrets(space_id: str) -> list[str]:
+    """Copie les secrets d'accès de l'API (présents dans l'environnement, ex. secrets GitHub) dans les
+    secrets du Space : une seule source de vérité, GitHub. Ils ne sont jamais affichés."""
+    from huggingface_hub import HfApi
+
+    api = HfApi()  # jeton lu dans HF_TOKEN
+    copies = []
+    for nom, description in SECRETS_DU_SPACE.items():
+        if valeur := os.getenv(nom):
+            api.add_space_secret(space_id, nom, valeur, description=description)
+            copies.append(nom)
+    return copies
 
 
 def attendre_demarrage(space_id: str, timeout: int) -> None:
@@ -120,6 +141,11 @@ def main() -> None:
 
     print(git("status", "--short", cwd=depot).stdout or "Aucun changement")
     print("Fichiers suivis par LFS :\n" + git("lfs", "ls-files", cwd=depot).stdout)
+
+    if not args.dry_run and jeton:
+        # Avant le push : la nouvelle version démarre directement avec les bons secrets
+        copies = synchroniser_secrets(args.space_id)
+        print(f"Secrets du Space mis à jour : {', '.join(copies) or 'aucun (non fournis)'}")
 
     rien_a_pousser = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=depot).returncode == 0
     if rien_a_pousser:

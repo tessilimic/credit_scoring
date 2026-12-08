@@ -1,5 +1,6 @@
 .git
 .venv
+.venv-monitoring
 venv
 __pycache__
 *.pyc
@@ -14,3 +15,4 @@ data
 pytest.ini
 requirements-dev.txt
 deploy
+logs

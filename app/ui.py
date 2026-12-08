@@ -5,6 +5,7 @@ la même validation (schéma ClientFeatures) et la même fonction de score que l
 /predict : résultat identique, sans appel réseau.
 """
 import json
+import time
 from dataclasses import dataclass
 
 import gradio as gr
@@ -12,10 +13,12 @@ from pydantic import ValidationError
 
 from app.features import (CHAMPS_DIRECTS, CHAMPS_EN_ANNEES, CHAMPS_FORMULAIRE, features_vers_formulaire,
                           formulaire_vers_features, jours_vers_annees)
+from app.journal import Appel, journaliser
 from app.model import MODELS_DIR, categories, load_metadata, score
 from app.schemas import BORNES, CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures
 
 NOUVEAU = "Nouveau client (sans historique de crédit)"
+JOURNAL_ENDPOINT = "ui/evaluer"   # nom des demandes de l'interface dans le journal des prédictions
 
 
 @dataclass(frozen=True)
@@ -161,20 +164,37 @@ def evaluer(depart: str, *valeurs) -> tuple[str, dict, dict]:
 
     Une saisie invalide affiche un message d'erreur (gr.Error) au lieu d'un score.
     """
+    debut = time.perf_counter()
     saisie = dict(zip(CHAMPS_FORMULAIRE, valeurs))
-    if erreurs := verifier_formulaire(saisie):
-        raise gr.Error("\n".join(erreurs), title="Saisie invalide")
-
-    variables = set(load_metadata().feature_names)
-    features = formulaire_vers_features(saisie, base=profils()[depart], variables=variables)
+    # Journal : comme pour /predict, chaque demande est enregistrée, réussie ou non
+    appel = {"status": "error", "inputs": saisie, "error": None}
     try:
-        # Mêmes règles que l'API (dernier filet de sécurité, ex. variable dérivée incohérente)
-        client = ClientFeatures.model_validate(features)
-    except ValidationError as e:
-        details = "\n".join(f"{'.'.join(map(str, err['loc'])) or 'client'} : {err['msg']}" for err in e.errors())
-        raise gr.Error(details, title="Client refusé par l'API") from e
+        if erreurs := verifier_formulaire(saisie):
+            appel.update(status="invalid", error="; ".join(erreurs))
+            raise gr.Error("\n".join(erreurs), title="Saisie invalide")
 
-    resultat = score(client.model_dump(by_alias=True))
+        variables = set(load_metadata().feature_names)
+        features = formulaire_vers_features(saisie, base=profils()[depart], variables=variables)
+        appel["inputs"] = features
+        try:
+            # Mêmes règles que l'API (dernier filet de sécurité, ex. variable dérivée incohérente)
+            client = ClientFeatures.model_validate(features)
+        except ValidationError as e:
+            details = "\n".join(f"{'.'.join(map(str, err['loc'])) or 'client'} : {err['msg']}" for err in e.errors())
+            appel.update(status="invalid", error=details.replace("\n", "; "))
+            raise gr.Error(details, title="Client refusé par l'API") from e
+
+        appel["inputs"] = client.model_dump(by_alias=True, exclude_none=True)
+        resultat = score(client.model_dump(by_alias=True))
+        appel.update(status="ok", **resultat)
+    except Exception as e:
+        if appel["status"] == "error":
+            appel["error"] = f"{type(e).__name__}: {e}"
+        raise
+    finally:
+        journaliser(Appel(source="ui", endpoint=JOURNAL_ENDPOINT, latency_ms=(time.perf_counter() - debut) * 1000,
+                          model_version=str(load_metadata().model_version), **appel))
+
     # Variables du modèle couvertes par le formulaire (saisies ou recalculées)
     couvertes = set(formulaire_vers_features({}, variables=variables))
     calculees = {k: features[k] for k in sorted(couvertes)}

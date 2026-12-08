@@ -11,23 +11,55 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FilePath, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+RACINE = Path(__file__).resolve().parent.parent
+MODELS_DIR = RACINE / "models"
 
 
 class Settings(BaseSettings):
-    """Paramètres du service (variables d'environnement MODEL_PATH, MODEL_METADATA_PATH,
-    FEATURE_DESCRIPTIONS_PATH et DECISION_THRESHOLD, insensibles à la casse)."""
+    """Paramètres du service, lus dans les variables d'environnement du même nom en majuscules
+    (MODEL_PATH, DECISION_THRESHOLD, LOG_DB_PATH...)."""
 
-    model_config = SettingsConfigDict(protected_namespaces=(), extra="ignore")
+    # env_ignore_empty : une variable définie mais vide (API_KEY=) vaut « non configurée »
+    model_config = SettingsConfigDict(protected_namespaces=(), extra="ignore", env_ignore_empty=True)
 
     model_path: FilePath = MODELS_DIR / "model.joblib"
     model_metadata_path: FilePath = MODELS_DIR / "model_metadata.json"
     feature_descriptions_path: Path = MODELS_DIR / "feature_descriptions.json"
     decision_threshold: float | None = Field(
         None, gt=0, lt=1, description="Surcharge du seuil de décision (défaut : celui du notebook)")
+
+    # Journalisation et surveillance
+    log_enabled: bool = Field(True, description="Enregistre chaque demande de score dans le journal SQLite")
+    log_db_path: Path = Field(RACINE / "logs" / "predictions.db", description="Journal SQLite des prédictions")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    reference_profile_path: Path = Field(MODELS_DIR / "reference_profile.json",
+                                         description="Distributions de référence (dérive des données)")
+    monitoring_interval_s: float = Field(
+        300, ge=0, description="Intervalle de l'analyse automatique du journal, en secondes (0 : désactivée)")
+    monitoring_window_h: float = Field(24, gt=0, description="Période analysée, en heures")
+    monitoring_min_predictions: int = Field(
+        500, ge=1, description="Prédictions minimum pour évaluer la dérive : en dessous, le PSI signale de fausses "
+                               "dérives (voir docs/etude_derive.md)")
+
+    # Contrôle d'accès (app/securite.py)
+    api_key: SecretStr | None = Field(
+        None, min_length=16, description="Clé exigée dans l'en-tête X-API-Key (/predict, /model-info, /monitoring)")
+    ui_username: str = Field("admin", min_length=1, description="Identifiant de l'interface web et de Swagger")
+    ui_password: SecretStr | None = Field(
+        None, min_length=12, description="Mot de passe de l'interface web et de Swagger")
+    require_auth: bool = Field(False, description="Refuse de démarrer si API_KEY ou UI_PASSWORD manque")
+
+    @model_validator(mode="after")
+    def _identifiants_exiges(self):
+        if self.require_auth:
+            manquants = [nom for nom, valeur in (("API_KEY", self.api_key), ("UI_PASSWORD", self.ui_password))
+                         if valeur is None]
+            if manquants:
+                raise ValueError(f"REQUIRE_AUTH=true mais {' et '.join(manquants)} non défini(s)")
+        return self
 
 
 @lru_cache(maxsize=1)
