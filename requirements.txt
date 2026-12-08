@@ -2,6 +2,10 @@
 fastapi==0.165.2
 uvicorn[standard]==0.56.0
 pydantic==2.14.4
+pydantic-settings==2.16.4
+
+# Interface web
+gradio==6.33.0
 
 # Modèle : versions identiques à l'environnement d'entraînement
 # (un modèle sérialisé n'est garanti qu'avec les mêmes versions)

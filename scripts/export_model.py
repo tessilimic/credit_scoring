@@ -88,6 +88,14 @@ def main() -> None:
     categorielles = {c for nom, _, cols in pipeline.named_steps["prep"].transformers_ if nom == "cat" for c in cols}
     types = {v: ("categorical" if v in categorielles else "numeric") for v in variables}
 
+    # Modalités vues à l'entraînement (hors "MANQUANT", valeur d'imputation) : l'API refuse les autres
+    modalites = {}
+    for nom, transformeur, colonnes in pipeline.named_steps["prep"].transformers_:
+        if nom == "cat":
+            encodeur = transformeur.steps[-1][1]
+            for col, cats in zip(colonnes, encodeur.categories_):
+                modalites[col] = sorted(str(c) for c in cats if c != "MANQUANT")
+
     # Exemples d'entrée enregistrés avec le modèle (format pandas "split")
     exemple = json.loads((dossier_modele / "input_example.json").read_text(encoding="utf-8"))
     X_exemple = typer_comme_a_l_entrainement(
@@ -107,7 +115,10 @@ def main() -> None:
         "cost_fn": seuil["cout_fn"],
         "cost_fp": seuil["cout_fp"],
         "n_features": len(variables),
-        "features": [{"name": v, "type": types[v]} for v in variables],
+        "features": [
+            {"name": v, "type": types[v], **({"categories": modalites[v]} if v in modalites else {})}
+            for v in variables
+        ],
         "versions": {
             "python": sys.version.split()[0],
             "scikit-learn": sklearn.__version__,

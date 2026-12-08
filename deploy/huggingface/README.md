@@ -19,6 +19,7 @@ les changements seraient écrasés au prochain déploiement).
 
 | Endpoint      | Méthode | Description                                      |
 |---------------|---------|--------------------------------------------------|
+| `/ui`         | GET     | Interface web : saisir un client et voir son score |
 | `/docs`       | GET     | Documentation interactive (Swagger)              |
 | `/health`     | GET     | Vérifie que l'API répond                         |
 | `/model-info` | GET     | Modèle, seuil, liste et type des variables       |

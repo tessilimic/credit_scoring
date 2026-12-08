@@ -1,33 +1,23 @@
 """Chargement du modèle, préparation des entrées et prédiction."""
-import json
-import os
 from functools import lru_cache
-from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-MODEL_PATH = Path(os.getenv("MODEL_PATH", MODELS_DIR / "model.joblib"))
-METADATA_PATH = Path(os.getenv("MODEL_METADATA_PATH", MODELS_DIR / "model_metadata.json"))
-
-
-@lru_cache(maxsize=1)
-def load_metadata() -> dict:
-    """Variables attendues (nom, type, ordre), seuil de décision, versions."""
-    return json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+from app.config import MODELS_DIR, get_settings, load_metadata  # noqa: F401  (réexportés)
 
 
 @lru_cache(maxsize=1)
 def load_model():
     """Pipeline scikit-learn complet : prétraitement + LGBMClassifier."""
-    return joblib.load(MODEL_PATH)
+    return joblib.load(get_settings().model_path)
 
 
 def get_threshold() -> float:
-    """Seuil de décision : celui optimisé dans le notebook, sauf surcharge par variable d'environnement."""
-    return float(os.getenv("DECISION_THRESHOLD", load_metadata()["decision_threshold"]))
+    """Seuil de décision : celui optimisé dans le notebook, sauf surcharge (DECISION_THRESHOLD)."""
+    surcharge = get_settings().decision_threshold
+    return surcharge if surcharge is not None else load_metadata().decision_threshold
 
 
 def decide(probability: float, threshold: float) -> str:
@@ -43,11 +33,11 @@ def build_frame(clients: list[dict]) -> pd.DataFrame:
     - catégorielles manquantes en NaN : le SimpleImputer du pipeline ne reconnaît
       pas None comme une valeur manquante.
     """
-    features = load_metadata()["features"]
-    df = pd.DataFrame(clients).reindex(columns=[f["name"] for f in features])
-    for f in features:
-        col = f["name"]
-        if f["type"] == "numeric":
+    meta = load_metadata()
+    df = pd.DataFrame(clients).reindex(columns=meta.feature_names)
+    for f in meta.features:
+        col = f.name
+        if f.type == "numeric":
             df[col] = pd.to_numeric(df[col]).astype("float64")
         else:
             df[col] = df[col].astype(object).where(df[col].notna(), np.nan)
@@ -57,3 +47,25 @@ def build_frame(clients: list[dict]) -> pd.DataFrame:
 def predict_proba(clients: list[dict]) -> np.ndarray:
     """Probabilité de défaut (classe 1) de chaque client."""
     return load_model().predict_proba(build_frame(clients))[:, 1]
+
+
+def score(features: dict) -> dict:
+    """Score d'un client : probabilité de défaut, décision et seuil.
+
+    Point d'entrée unique de la prédiction, utilisé par l'endpoint /predict et par
+    l'interface web : les deux renvoient toujours exactement le même résultat.
+    """
+    probability = float(predict_proba([features])[0])
+    threshold = get_threshold()
+    return {"probability": probability, "decision": decide(probability, threshold), "threshold": threshold}
+
+
+def categories(variable: str) -> list[str]:
+    """Modalités connues du modèle pour une variable catégorielle (vues à l'entraînement)."""
+    try:
+        f = load_metadata().feature(variable)
+    except KeyError:
+        f = None
+    if f is None or f.type != "categorical":
+        raise KeyError(f"{variable} n'est pas une variable catégorielle du modèle")
+    return f.categories

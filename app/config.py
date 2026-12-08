@@ -1,0 +1,100 @@
+"""Configuration du service et métadonnées du modèle, validées par Pydantic au démarrage.
+
+- `Settings` : paramètres lus dans les variables d'environnement (pydantic-settings).
+  Une valeur invalide (fichier absent, seuil hors de ]0, 1[...) empêche l'API de démarrer,
+  au lieu de provoquer des erreurs 500 à chaque requête.
+- `ModelMetadata` : contenu de models/model_metadata.json (produit par scripts/export_model.py).
+  Un fichier incohérent (variables en double, catégorielle sans modalités...) est détecté au démarrage.
+"""
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+
+
+class Settings(BaseSettings):
+    """Paramètres du service (variables d'environnement MODEL_PATH, MODEL_METADATA_PATH,
+    FEATURE_DESCRIPTIONS_PATH et DECISION_THRESHOLD, insensibles à la casse)."""
+
+    model_config = SettingsConfigDict(protected_namespaces=(), extra="ignore")
+
+    model_path: FilePath = MODELS_DIR / "model.joblib"
+    model_metadata_path: FilePath = MODELS_DIR / "model_metadata.json"
+    feature_descriptions_path: Path = MODELS_DIR / "feature_descriptions.json"
+    decision_threshold: float | None = Field(
+        None, gt=0, lt=1, description="Surcharge du seuil de décision (défaut : celui du notebook)")
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
+
+
+class FeatureMetadata(BaseModel):
+    name: str
+    type: Literal["numeric", "categorical"]
+    categories: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _modalites_coherentes_avec_le_type(self):
+        if self.type == "categorical" and not self.categories:
+            raise ValueError(f"{self.name} : variable catégorielle sans modalités")
+        if self.type == "numeric" and self.categories is not None:
+            raise ValueError(f"{self.name} : variable numérique avec des modalités")
+        return self
+
+
+class ModelMetadata(BaseModel):
+    model_config = ConfigDict(protected_namespaces=(), frozen=True)
+
+    model_name: str
+    model_version: int | str | None = None
+    algorithm: str
+    mlflow_model_source: str | None = None
+    mlflow_run_id: str | None = None
+    decision_threshold: float = Field(gt=0, lt=1)
+    cost_fn: float = Field(gt=0)
+    cost_fp: float = Field(gt=0)
+    n_features: int = Field(gt=0)
+    features: list[FeatureMetadata]
+    versions: dict[str, str]
+
+    @model_validator(mode="after")
+    def _variables_coherentes(self):
+        noms = [f.name for f in self.features]
+        if len(noms) != self.n_features:
+            raise ValueError(f"n_features = {self.n_features} mais {len(noms)} variables listées")
+        if len(set(noms)) != len(noms):
+            raise ValueError("Variables en double dans la liste des features")
+        return self
+
+    @property
+    def feature_names(self) -> list[str]:
+        return [f.name for f in self.features]
+
+    def feature(self, name: str) -> FeatureMetadata:
+        for f in self.features:
+            if f.name == name:
+                return f
+        raise KeyError(name)
+
+
+@lru_cache(maxsize=1)
+def load_metadata() -> ModelMetadata:
+    """Variables attendues (nom, type, ordre, modalités), seuil de décision, versions."""
+    chemin = get_settings().model_metadata_path
+    return ModelMetadata.model_validate_json(chemin.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def load_feature_descriptions() -> dict[str, str]:
+    """Description de chaque variable (affichée dans Swagger), si le fichier existe."""
+    chemin = get_settings().feature_descriptions_path
+    if not chemin.exists():
+        return {}
+    return json.loads(chemin.read_text(encoding="utf-8"))
