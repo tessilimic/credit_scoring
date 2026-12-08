@@ -16,6 +16,7 @@ import logging
 import math
 import sqlite3
 import sys
+import threading
 from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -106,16 +107,32 @@ class Appel:
         return tuple(valeurs[c] for c in COLONNES)
 
 
+INSERTION = f"INSERT INTO prediction_calls ({', '.join(COLONNES)}) VALUES ({', '.join('?' * len(COLONNES))})"
+
+
 class Journal:
-    """Journal SQLite des appels de prédiction. Une connexion par opération : utilisable depuis
-    plusieurs threads (requêtes servies en parallèle) sans verrou applicatif."""
+    """Journal SQLite des appels de prédiction, utilisable depuis plusieurs threads (requêtes
+    servies en parallèle).
+
+    - Écritures : une connexion gardée ouverte, protégée par un verrou (une écriture dure moins
+      d'une milliseconde). Ouvrir une connexion par écriture coûtait environ 17 ms par prédiction :
+      en mode WAL, la fermeture de la dernière connexion recopie le WAL dans la base et le supprime,
+      et l'écriture suivante doit le recréer (voir docs/optimisation.md).
+    - synchronous=NORMAL, réglage recommandé par SQLite en mode WAL : la base reste toujours
+      cohérente ; seule une coupure de courant ou un plantage du système (pas de l'application)
+      peut faire perdre les toutes dernières écritures. Avec FULL, chaque écriture attend le disque
+      (environ 3 ms).
+    - Lectures (analyse) : une connexion par opération ; le mode WAL permet de lire sans bloquer
+      les écritures."""
 
     def __init__(self, chemin: Path):
         self.chemin = Path(chemin)
         self.chemin.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connexion()) as cnx:
-            cnx.execute("PRAGMA journal_mode=WAL")  # lectures (analyse) sans bloquer les écritures
+            cnx.execute("PRAGMA journal_mode=WAL")
             cnx.executescript(SCHEMA)
+        self._verrou = threading.Lock()
+        self._ecriture: sqlite3.Connection | None = None
 
     def _connexion(self) -> sqlite3.Connection:
         cnx = sqlite3.connect(self.chemin, timeout=10)
@@ -123,9 +140,29 @@ class Journal:
         return cnx
 
     def enregistrer(self, appel: Appel) -> None:
-        requete = f"INSERT INTO prediction_calls ({', '.join(COLONNES)}) VALUES ({', '.join('?' * len(COLONNES))})"
-        with closing(self._connexion()) as cnx, cnx:
-            cnx.execute(requete, appel.ligne())
+        ligne = appel.ligne()   # sérialisation des entrées en dehors du verrou
+        with self._verrou:
+            if self._ecriture is None:
+                self._ecriture = sqlite3.connect(self.chemin, timeout=10, check_same_thread=False)
+                self._ecriture.execute("PRAGMA synchronous=NORMAL")
+            try:
+                with self._ecriture:   # transaction : validée, ou annulée en cas d'erreur
+                    self._ecriture.execute(INSERTION, ligne)
+            except sqlite3.Error:
+                # connexion peut-être inutilisable (fichier supprimé, disque plein...) : rouverte à
+                # la prochaine écriture
+                self._fermer_ecriture()
+                raise
+
+    def _fermer_ecriture(self) -> None:
+        if self._ecriture is not None:
+            self._ecriture.close()
+            self._ecriture = None
+
+    def fermer(self) -> None:
+        """Ferme la connexion d'écriture (arrêt de l'API). Une écriture ultérieure la rouvre."""
+        with self._verrou:
+            self._fermer_ecriture()
 
     def lire(self, depuis: datetime | None = None, jusqu_a: datetime | None = None,
              source: str | None = None) -> list[dict]:

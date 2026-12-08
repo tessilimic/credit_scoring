@@ -312,6 +312,16 @@ def test_rapport_sur_la_periode_du_journal(tmp_path):
     assert r.window_end - r.window_start == timedelta(hours=24)
 
 
+def test_rapport_en_direct_inclut_un_appel_du_meme_instant(tmp_path, monkeypatch):
+    """Horloge de faible résolution (Windows) : l'appel a exactement l'horodatage de la fin de fenêtre."""
+    instant = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr("app.monitoring.maintenant", lambda: instant)
+    journal = Journal(tmp_path / "j.db")
+    journal.enregistrer(Appel(source="api", endpoint="x", status="ok", latency_ms=1, timestamp=instant))
+    assert rapport(journal, 1).operations.n_calls == 1
+    assert rapport(journal, 1, fin=instant).operations.n_calls == 0   # fin explicite : exclue
+
+
 def test_rapport_filtre_par_source(tmp_path):
     journal = Journal(tmp_path / "j.db")
     for source in ("api", "ui", "ui"):

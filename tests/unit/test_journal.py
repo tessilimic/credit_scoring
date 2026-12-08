@@ -53,6 +53,38 @@ def test_statut_inconnu_refuse_par_la_base(journal):
         journal.enregistrer(_appel(status="bizarre"))
 
 
+def test_connexion_d_ecriture_gardee_ouverte(journal):
+    """Une connexion par écriture coûtait environ 17 ms (WAL recréé à chaque fois)."""
+    journal.enregistrer(_appel())
+    connexion = journal._ecriture
+    journal.enregistrer(_appel())
+    assert journal._ecriture is connexion
+    assert journal.compter() == 2
+
+
+def test_connexion_rouverte_apres_une_erreur(journal):
+    with pytest.raises(sqlite3.IntegrityError):
+        journal.enregistrer(_appel(status="bizarre"))
+    assert journal._ecriture is None
+    journal.enregistrer(_appel())
+    assert journal.compter() == 1
+
+
+def test_ecriture_apres_fermeture(journal):
+    journal.enregistrer(_appel())
+    journal.fermer()
+    assert journal._ecriture is None
+    journal.enregistrer(_appel())
+    assert journal.compter() == 2
+
+
+def test_ecriture_visible_par_une_autre_connexion(journal):
+    """La transaction est validée à chaque écriture : l'analyse (autre connexion) la voit aussitôt."""
+    journal.enregistrer(_appel(request_id="visible"))
+    with sqlite3.connect(journal.chemin) as cnx:
+        assert cnx.execute("SELECT request_id FROM prediction_calls").fetchall() == [("visible",)]
+
+
 @pytest.mark.parametrize("entrees, attendu", [
     ({"AMT_INCOME_TOTAL": float("nan")}, {"AMT_INCOME_TOTAL": "nan"}),
     ({"AMT_INCOME_TOTAL": float("inf")}, {"AMT_INCOME_TOTAL": "inf"}),

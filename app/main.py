@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.config import get_settings
 from app.journal import Appel, configurer_logs, get_journal, journaliser, json_valide, logger
-from app.model import get_threshold, load_metadata, load_model, score
+from app.model import get_threshold, load_metadata, load_model, load_preparation_rapide, score
 from app.monitoring import Rapport, load_reference_profile, rapport, seuils_configures, surveiller
 from app.schemas import CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures, ModelInfo, Prediction
 from app.securite import proteger_les_pages, verifier_cle_api
@@ -34,6 +34,7 @@ async def lifespan(_: FastAPI):
     configurer_logs()
     load_metadata()
     load_model()
+    rapide = load_preparation_rapide() is not None   # vérifiée contre le pipeline (app/model.py)
     load_reference_profile()
     get_journal()   # crée le journal (et son dossier) : un chemin non inscriptible est vu au démarrage
     surveillance = (asyncio.create_task(surveiller(settings.monitoring_interval_s))
@@ -41,7 +42,7 @@ async def lifespan(_: FastAPI):
     logger.info("API démarrée", extra={"champs": {
         "event": "startup", "model_version": load_metadata().model_version,
         "journal": str(settings.log_db_path) if settings.log_enabled else None,
-        "monitoring_interval_s": settings.monitoring_interval_s,
+        "monitoring_interval_s": settings.monitoring_interval_s, "fast_path": rapide,
         "api_key": settings.api_key is not None, "ui_password": settings.ui_password is not None}})
     if settings.api_key is None:
         logger.warning("API_KEY non défini : /predict, /model-info et /monitoring sont accessibles sans clé",
@@ -54,6 +55,8 @@ async def lifespan(_: FastAPI):
         surveillance.cancel()
         with suppress(asyncio.CancelledError):
             await surveillance
+    if (journal := get_journal()) is not None:
+        journal.fermer()
 
 
 app = FastAPI(
