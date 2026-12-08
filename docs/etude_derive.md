@@ -93,7 +93,7 @@ Parmi les 20 variables les plus importantes, une seule dérive : **CREDIT_TERM**
 ![Distributions comparées](etude_derive/distributions.png)
 
 - **Les crédits renouvelables ont presque disparu :** ils passent de 9,9 % à 0,9 % des demandes (NAME_CONTRACT_TYPE, PSI 0,21). Ces crédits ont tous un CREDIT_TERM de 0,05 exactement : le pic de la référence disparaît.
-- **Les crédits les plus longs ont disparu :** ce sont ceux dont CREDIT_TERM est inférieur ou égal à 0,029, soit 12,6 % de l'échantillon de référence. Le minimum passe de 0,022 à 0,031.
+- **Les crédits les plus longs ont disparu :** le minimum de CREDIT_TERM passe de 0,022 à 0,031. Les crédits sous ce minimum, absents en production, représentent 14,2 % de l'échantillon de référence.
 - **Conclusion :** ce n'est pas la même population de crédits qui se présente. Le modèle n'a pas appris de règles différentes pour ces produits, mais il est extrapolé sur un mix pour lequel sa performance n'a pas été mesurée.
 
 **c) Autres signaux**
@@ -214,6 +214,12 @@ python scripts/simulate_production.py <dossier des CSV Home Credit>
 
 - Le dernier script régénère les figures de ce document et les résultats chiffrés ([docs/etude_derive/resultats.json](etude_derive/resultats.json)). Il produit aussi le rapport `reports/evidently_application_test.html`.
 - Il s'exécute en moins de 2 minutes.
+
+Le notebook [notebooks/etude_derive.ipynb](../notebooks/etude_derive.ipynb) mène la même étude pas à pas, avec les mêmes fonctions que le script. Il s'exécute dans le même environnement :
+
+```bash
+.venv-monitoring/Scripts/python -m nbconvert --to notebook --execute --inplace notebooks/etude_derive.ipynb
+```
 
 Pour surveiller les vraies prédictions de l'API :
 - `/monitoring` (clé d'API requise) ;

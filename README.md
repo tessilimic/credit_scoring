@@ -39,7 +39,9 @@ logs/predictions.db       journal des prédictions (créé au lancement, non ver
 data/                     échantillon de référence, production simulée (local, non versionné)
 docs/etude_derive.md      étude de dérive des données et points de vigilance (figures dans docs/etude_derive/)
 docs/optimisation.md      profilage et optimisation de la latence de /predict, non-régression
-notebooks/                exploration et entraînement
+notebooks/
+  credit_scoring.ipynb    exploration et entraînement
+  etude_derive.ipynb      étude de dérive, version exécutable de docs/etude_derive.md (environnement séparé)
 scripts/
   export_model.py         export du modèle MLflow vers models/
   build_feature_descriptions.py  génération de models/feature_descriptions.json
@@ -268,10 +270,13 @@ Code retour 1 si la dérive du jeu de données est détectée (au moins 50 % des
 simulée (les 48 744 clients de `application_test.csv`, préparés et notés comme par l'API) : variables qui
 dérivent et pourquoi, stabilité des scores, fiabilité des tests selon le volume, points de vigilance.
 Elle a fixé le minimum de 500 prédictions et le choix automatique du test Evidently.
+Le notebook [notebooks/etude_derive.ipynb](notebooks/etude_derive.ipynb) mène la même étude pas à pas,
+avec les mêmes fonctions (à ouvrir avec le noyau de `.venv-monitoring`).
 
 ```bash
 python scripts/simulate_production.py <dossier des CSV Home Credit>   # .venv de l'API
 .venv-monitoring\Scripts\python scripts/drift_study.py              # figures et résultats -> docs/etude_derive/
+.venv-monitoring\Scripts\python -m nbconvert --to notebook --execute --inplace notebooks/etude_derive.ipynb
 ```
 
 **Limites** : le journal contient des données personnelles (entrées des clients) : il n'est pas versionné,
