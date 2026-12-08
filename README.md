@@ -27,6 +27,7 @@ app/                      code de l'API (FastAPI)
   model.py                chargement du modèle, préparation des entrées, prédiction
   schemas.py              schémas d'entrée / sortie et règles de validation (générés depuis model_metadata.json)
   journal.py              journal SQLite des prédictions, logs JSON
+  securite.py             contrôle d'accès : clé d'API, mot de passe de l'interface et de Swagger
   monitoring.py           analyse du journal : dérive des données, erreurs, latence
 models/
   model.joblib            pipeline complet (prétraitement + LightGBM)
@@ -73,19 +74,20 @@ uvicorn app.main:app --reload --no-access-log
 - Interface web : http://127.0.0.1:8000/ui
 - Documentation interactive (Swagger) : http://127.0.0.1:8000/docs
 
-| Endpoint      | Méthode | Description                                        |
-|---------------|---------|----------------------------------------------------|
-| `/`           | GET     | Redirige vers l'interface web (`/ui`)              |
-| `/ui`         | GET     | Interface web : formulaire client et score         |
-| `/health`     | GET     | Vérifie que l'API répond                           |
-| `/model-info` | GET     | Modèle, seuil, liste et type des variables         |
-| `/predict`    | POST    | Probabilité de défaut et décision pour un client   |
-| `/monitoring` | GET     | Analyse du journal : dérive, erreurs, latence (`?hours=24`) |
+| Endpoint      | Méthode | Accès              | Description                                        |
+|---------------|---------|--------------------|----------------------------------------------------|
+| `/`           | GET     | public             | Redirige vers l'interface web (`/ui`)              |
+| `/health`     | GET     | public             | Vérifie que l'API répond                           |
+| `/ui`         | GET     | mot de passe       | Interface web : formulaire client et score         |
+| `/docs`       | GET     | mot de passe       | Documentation interactive (Swagger), aussi `/redoc` et `/openapi.json` |
+| `/model-info` | GET     | clé d'API          | Modèle, seuil, liste et type des variables         |
+| `/predict`    | POST    | clé d'API          | Probabilité de défaut et décision pour un client   |
+| `/monitoring` | GET     | clé d'API          | Analyse du journal : dérive, erreurs, latence (`?hours=24`) |
 
-Exemple :
+Exemple (avec une clé d'API configurée, voir [Sécurité](#sécurité)) :
 
 ```bash
-curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -H "X-API-Key: $API_KEY" \
      -d '{"EXT_SOURCE_MEAN": 0.45, "AMT_INCOME_TOTAL": 157500, "CODE_GENDER": "M"}'
 ```
 
@@ -129,9 +131,41 @@ Chaque variable est décrite dans Swagger (`/docs`), d'après la documentation o
 | `REFERENCE_PROFILE_PATH`      | `models/reference_profile.json`    | facultatif (sans lui, pas d'analyse de dérive) |
 | `MONITORING_INTERVAL_S`       | `300`                              | secondes, ≥ 0 (0 : analyse périodique désactivée) |
 | `MONITORING_WINDOW_H`         | `24`                               | heures, > 0                   |
+| `API_KEY`                     | non défini (endpoints ouverts)     | 16 caractères minimum         |
+| `UI_USERNAME`                 | `admin`                            | non vide                      |
+| `UI_PASSWORD`                 | non défini (pages ouvertes)        | 12 caractères minimum         |
+| `REQUIRE_AUTH`                | `false` (`true` dans l'image Docker) | si `true`, `API_KEY` et `UI_PASSWORD` obligatoires |
 
 Paramètres et métadonnées sont validés par Pydantic au démarrage ([app/config.py](app/config.py)) :
 une valeur invalide empêche l'API de démarrer, avec un message explicite.
+
+### Sécurité
+
+Contrôle d'accès ([app/securite.py](app/securite.py)) :
+
+- **Endpoints de l'API** (`/predict`, `/model-info`, `/monitoring`) : clé d'API dans l'en-tête
+  `X-API-Key` (variable `API_KEY`), pour les appels de machine à machine. Dans Swagger : bouton **Authorize**.
+- **Interface web et documentation** (`/ui`, `/docs`, `/redoc`, `/openapi.json`) : identifiant et mot de
+  passe (`UI_USERNAME`, `UI_PASSWORD`), demandés par le navigateur (HTTP Basic). Tout `/ui` est couvert,
+  y compris l'API interne de Gradio, qui permettrait sinon d'obtenir un score sans clé.
+- `/health` et `/` restent publics (sondes de disponibilité de Docker et du Space).
+
+Une protection non configurée est désactivée, avec un avertissement dans les logs au démarrage :
+pratique en développement. L'image Docker impose les deux (`REQUIRE_AUTH=true`) : sans identifiants,
+elle refuse de démarrer. Les comparaisons se font en temps constant ; les secrets ne sont jamais loggés
+ni enregistrés dans le journal ; une tentative refusée apparaît dans les logs (code 401) et, pour
+`/predict`, dans le journal. HTTPS est assuré par Hugging Face.
+
+Générer des secrets :
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Limites : pas de limitation du nombre de requêtes (essais de mots de passe), une seule clé partagée
+(pas de comptes ni de droits différenciés), pas de déconnexion avec HTTP Basic (fermer le navigateur).
+Si la fenêtre de connexion ne s'affiche pas dans la page du Space sur huggingface.co (page intégrée),
+ouvrir directement https://tessilimic-credit-scoring.hf.space.
 
 ## Journalisation et surveillance
 
@@ -291,10 +325,11 @@ python scripts/build_feature_descriptions.py <chemin>/HomeCredit_columns_descrip
 
 ```bash
 docker build -t credit-scoring .
-docker run -p 8000:8000 credit-scoring
+docker run -p 8000:8000 -e API_KEY=<clé> -e UI_PASSWORD=<mot de passe> credit-scoring
 ```
 
-L'image tourne avec un utilisateur non-root et expose un healthcheck sur `/health`.
+L'image refuse de démarrer sans `API_KEY` ni `UI_PASSWORD` (`REQUIRE_AUTH=true`).
+Elle tourne avec un utilisateur non-root et expose un healthcheck sur `/health`.
 Le port d'écoute peut être imposé par la variable `PORT` (8000 par défaut).
 
 ## CI/CD (GitHub Actions)
@@ -317,18 +352,30 @@ Chaque étape ne démarre que si la précédente a réussi :
 3. **Couverture** : fusion des mesures des tests unitaires et d'intégration, échec sous 85 %
    (rapport dans le résumé du run et en artefact HTML)
    En parallèle : **tests du rapport Evidently**, dans l'environnement de `requirements-monitoring.txt`
-4. **Build Docker et tests e2e** : construction de l'image de production, lancement du conteneur,
-   tests de bout en bout contre celui-ci
-5. **Déploiement Hugging Face**, uniquement sur `main` : push sur le Space, attente de son
-   redémarrage, puis tests de bout en bout contre l'API en ligne
+4. **Build Docker et tests e2e** : construction de l'image de production, vérification qu'elle refuse
+   de démarrer sans identifiants, lancement du conteneur avec des identifiants générés pour le run
+   (masqués dans les logs), tests de bout en bout contre celui-ci (y compris les refus d'accès)
+5. **Déploiement Hugging Face**, uniquement sur `main` : copie des secrets d'accès dans le Space, push,
+   attente de son redémarrage, puis tests de bout en bout contre l'API en ligne
+
+Secrets de l'environnement GitHub `huggingface` (*Settings > Environments > huggingface*) :
+
+| Secret        | Rôle                                                                          |
+|---------------|-------------------------------------------------------------------------------|
+| `HF_TOKEN`    | jeton Hugging Face avec droit d'écriture (push et secrets du Space)           |
+| `API_KEY`     | clé d'API, copiée dans les secrets du Space à chaque déploiement              |
+| `UI_PASSWORD` | mot de passe de l'interface et de Swagger, copié de même                      |
+
+GitHub est la seule source de vérité : pour changer une clé, modifier le secret GitHub puis relancer
+le déploiement (onglet Actions > CI > Run workflow sur `main`).
 
 Les rapports de tests (JUnit XML) et de couverture sont attachés à chaque run.
 
 ## Déploiement sur Hugging Face Spaces
 
 - Space : [tessilimic/credit_scoring](https://huggingface.co/spaces/tessilimic/credit_scoring)
-- Interface web : https://tessilimic-credit-scoring.hf.space (page d'accueil du Space)
-- API : https://tessilimic-credit-scoring.hf.space/predict (documentation sur `/docs`)
+- Interface web : https://tessilimic-credit-scoring.hf.space (page d'accueil du Space, mot de passe)
+- API : https://tessilimic-credit-scoring.hf.space/predict (clé d'API ; documentation sur `/docs`)
 
 Le Space est de type Docker : Hugging Face construit l'image à partir du `Dockerfile`.
 Le script [scripts/deploy_hf_space.py](scripts/deploy_hf_space.py) clone le dépôt git du Space,
@@ -342,6 +389,7 @@ Le déploiement est fait par la CI à chaque fusion sur `main`. Pour le lancer �
 
 ```bash
 export HF_TOKEN=hf_xxx                          # jeton Hugging Face avec droit d'écriture
+export API_KEY=... UI_PASSWORD=...              # copiés dans les secrets du Space
 python scripts/deploy_hf_space.py --dry-run     # prépare le commit sans le pousser
 python scripts/deploy_hf_space.py --wait        # pousse et attend le redémarrage du Space
 ```

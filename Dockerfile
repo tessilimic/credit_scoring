@@ -4,7 +4,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PORT=8000 \
-    GRADIO_ANALYTICS_ENABLED=False
+    GRADIO_ANALYTICS_ENABLED=False \
+    REQUIRE_AUTH=true
+
+# REQUIRE_AUTH=true : l'image refuse de démarrer sans API_KEY (clé des endpoints) ni UI_PASSWORD
+# (mot de passe de l'interface et de Swagger), à fournir à l'exécution (secrets du Space, docker run -e).
 
 # libgomp1 est requis par LightGBM
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \

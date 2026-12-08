@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager, suppress
 from uuid import uuid4
 
 import gradio as gr
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -16,6 +16,7 @@ from app.journal import Appel, configurer_logs, get_journal, journaliser, json_v
 from app.model import get_threshold, load_metadata, load_model, score
 from app.monitoring import Rapport, load_reference_profile, rapport, surveiller
 from app.schemas import CHAMPS_OBLIGATOIRES, SCORES_EXTERNES, ClientFeatures, ModelInfo, Prediction
+from app.securite import proteger_les_pages, verifier_cle_api
 from app.ui import construire_interface
 
 UI_PATH = "/ui"
@@ -40,7 +41,14 @@ async def lifespan(_: FastAPI):
     logger.info("API démarrée", extra={"champs": {
         "event": "startup", "model_version": load_metadata().model_version,
         "journal": str(settings.log_db_path) if settings.log_enabled else None,
-        "monitoring_interval_s": settings.monitoring_interval_s}})
+        "monitoring_interval_s": settings.monitoring_interval_s,
+        "api_key": settings.api_key is not None, "ui_password": settings.ui_password is not None}})
+    if settings.api_key is None:
+        logger.warning("API_KEY non défini : /predict, /model-info et /monitoring sont accessibles sans clé",
+                       extra={"champs": {"event": "security"}})
+    if settings.ui_password is None:
+        logger.warning("UI_PASSWORD non défini : l'interface web et Swagger sont accessibles sans mot de passe",
+                       extra={"champs": {"event": "security"}})
     yield
     if surveillance:
         surveillance.cancel()
@@ -51,10 +59,15 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Credit Scoring API",
     description=f"Probabilité de défaut d'un client et décision d'octroi (modèle LightGBM). "
-                f"Interface web : [{UI_PATH}]({UI_PATH}).",
-    version="1.2.0",
+                f"Interface web : [{UI_PATH}]({UI_PATH}).\n\n"
+                f"Les endpoints exigent une clé d'API dans l'en-tête `X-API-Key` (bouton **Authorize**).",
+    version="1.3.0",
     lifespan=lifespan,
 )
+
+# Identifiant et mot de passe pour l'interface web et la documentation. Déclaré avant le traçage :
+# le middleware de traçage, ajouté ensuite, l'englobe et logge aussi les accès refusés (401).
+app.middleware("http")(proteger_les_pages)
 
 
 @app.middleware("http")
@@ -125,13 +138,13 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.get("/model-info", response_model=ModelInfo)
+@app.get("/model-info", response_model=ModelInfo, dependencies=[Depends(verifier_cle_api)])
 def model_info() -> dict:
     return {**load_metadata().model_dump(), "decision_threshold": get_threshold(),
             "required_features": sorted(CHAMPS_OBLIGATOIRES) + [" ou ".join(SCORES_EXTERNES)]}
 
 
-@app.post(PREDICT_PATH, response_model=Prediction)
+@app.post(PREDICT_PATH, response_model=Prediction, dependencies=[Depends(verifier_cle_api)])
 def predict(client: ClientFeatures, request: Request) -> Prediction:
     request.state.entrees = client.model_dump(by_alias=True, exclude_none=True)
     resultat = score(client.model_dump(by_alias=True))
@@ -139,7 +152,7 @@ def predict(client: ClientFeatures, request: Request) -> Prediction:
     return Prediction(**resultat)
 
 
-@app.get("/monitoring", response_model=Rapport)
+@app.get("/monitoring", response_model=Rapport, dependencies=[Depends(verifier_cle_api)])
 def monitoring(hours: float = Query(24, gt=0, le=24 * 90, description="Période analysée, en heures")) -> Rapport:
     """Analyse du journal des prédictions : dérive des données et des scores par rapport aux données
     d'entraînement, taux d'erreur, latence. Statistiques agrégées uniquement (aucune donnée client)."""

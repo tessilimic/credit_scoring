@@ -1,5 +1,6 @@
 """Tests de bout en bout de l'API déployée (conteneur Docker ou Space Hugging Face)."""
 import json
+import os
 
 import pytest
 
@@ -96,3 +97,21 @@ def test_monitoring_compte_les_appels(client, examples):
     rapport = response.json()
     assert rapport["operations"]["n_ok"] >= 1
     assert rapport["status"] in ("ok", "warning", "critical")
+
+
+@pytest.mark.skipif(not os.getenv("API_KEY"), reason="API_KEY non fournie : API supposée ouverte")
+@pytest.mark.parametrize("cle", [None, "mauvaise-cle-0123456789"])
+def test_prediction_refusee_sans_la_bonne_cle(anonyme, examples, cle):
+    entetes = {"X-API-Key": cle} if cle else {}
+    assert anonyme.post("/predict", json=examples["clients"][0], headers=entetes).status_code == 401
+
+
+@pytest.mark.skipif(not os.getenv("UI_PASSWORD"), reason="UI_PASSWORD non fourni : pages supposées ouvertes")
+@pytest.mark.parametrize("chemin", ["/docs", "/openapi.json", "/ui/"])
+def test_pages_refusees_sans_identifiants(anonyme, chemin):
+    response = anonyme.get(chemin)
+    assert response.status_code == 401 and response.headers["WWW-Authenticate"].startswith("Basic")
+
+
+def test_sante_publique(anonyme):
+    assert anonyme.get("/health").status_code == 200
