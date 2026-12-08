@@ -24,7 +24,7 @@ app/                      code de l'API (FastAPI)
   ui.py                   interface web (Gradio)
   features.py             formulaire (unités lisibles) -> variables du modèle (formules du notebook)
   config.py               paramètres (variables d'environnement) et métadonnées du modèle, validés au démarrage
-  model.py                chargement du modèle, préparation des entrées, prédiction
+  model.py                chargement du modèle, préparation des entrées (rapide, vérifiée), prédiction
   schemas.py              schémas d'entrée / sortie et règles de validation (générés depuis model_metadata.json)
   journal.py              journal SQLite des prédictions, logs JSON
   securite.py             contrôle d'accès : clé d'API, mot de passe de l'interface et de Swagger
@@ -38,7 +38,10 @@ models/
 logs/predictions.db       journal des prédictions (créé au lancement, non versionné)
 data/                     échantillon de référence, production simulée (local, non versionné)
 docs/etude_derive.md      étude de dérive des données et points de vigilance (figures dans docs/etude_derive/)
-notebooks/                exploration et entraînement
+docs/optimisation.md      profilage et optimisation de la latence de /predict, non-régression
+notebooks/
+  credit_scoring.ipynb    exploration et entraînement
+  etude_derive.ipynb      étude de dérive, version exécutable de docs/etude_derive.md (environnement séparé)
 scripts/
   export_model.py         export du modèle MLflow vers models/
   build_feature_descriptions.py  génération de models/feature_descriptions.json
@@ -46,6 +49,7 @@ scripts/
   evidently_report.py            rapport HTML de dérive Evidently (environnement séparé)
   simulate_production.py         production simulée à partir de application_test.csv (étude de dérive)
   drift_study.py                 étude de dérive : mesures, figures de docs/etude_derive.md (environnement séparé)
+  benchmark_inference.py         profilage (cProfile) et latence de /predict, non-régression (docs/optimisation.md)
   deploy_hf_space.py      déploiement sur le Space Hugging Face (git + LFS)
 deploy/huggingface/       carte (README) du Space Hugging Face
 tests/
@@ -266,10 +270,13 @@ Code retour 1 si la dérive du jeu de données est détectée (au moins 50 % des
 simulée (les 48 744 clients de `application_test.csv`, préparés et notés comme par l'API) : variables qui
 dérivent et pourquoi, stabilité des scores, fiabilité des tests selon le volume, points de vigilance.
 Elle a fixé le minimum de 500 prédictions et le choix automatique du test Evidently.
+Le notebook [notebooks/etude_derive.ipynb](notebooks/etude_derive.ipynb) mène la même étude pas à pas,
+avec les mêmes fonctions (à ouvrir avec le noyau de `.venv-monitoring`).
 
 ```bash
 python scripts/simulate_production.py <dossier des CSV Home Credit>   # .venv de l'API
 .venv-monitoring\Scripts\python scripts/drift_study.py              # figures et résultats -> docs/etude_derive/
+.venv-monitoring\Scripts\python -m nbconvert --to notebook --execute --inplace notebooks/etude_derive.ipynb
 ```
 
 **Limites** : le journal contient des données personnelles (entrées des clients) : il n'est pas versionné,
@@ -290,6 +297,22 @@ du Space Hugging Face. Elle passe par la même fonction de score que `/predict` 
   ([app/features.py](app/features.py)) ; un test vérifie qu'elles redonnent exactement les valeurs du notebook.
 - **Résultat** : décision, probabilité de défaut positionnée par rapport au seuil, réponse de l'API
   et variables envoyées au modèle.
+
+## Performances
+
+La latence de `/predict` a été profilée (cProfile) et réduite : le temps passait presque entièrement
+dans la mise en forme pandas des 458 variables, colonne par colonne, et dans l'ouverture d'une connexion
+SQLite à chaque écriture du journal. Le modèle reçoit maintenant sa matrice d'entrée construite
+directement en numpy, à partir des paramètres du pipeline entraîné ; le journal garde sa connexion
+ouverte. Les probabilités sont **exactement** celles du pipeline scikit-learn : vérifié au démarrage
+(sinon l'API utilise le pipeline et le signale dans les logs), en test sur 2 000 clients synthétiques,
+et sur les 61 503 clients du holdout du notebook (AUC, coût métier, décisions par sexe et par âge
+inchangés). Mesures, analyse et pistes : [docs/optimisation.md](docs/optimisation.md).
+
+```bash
+python scripts/benchmark_inference.py                                     # profils cProfile, latence avant / après
+python scripts/benchmark_inference.py --donnees <dossier des CSV Home Credit>   # + non-régression sur le holdout
+```
 
 ## Tests
 

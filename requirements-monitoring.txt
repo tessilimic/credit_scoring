@@ -16,3 +16,7 @@ pytest==9.2.0
 
 # Figures de l'étude de dérive (scripts/drift_study.py, docs/etude_derive.md)
 matplotlib==3.11.2
+
+# Notebook de l'étude de dérive (notebooks/etude_derive.ipynb) : noyau et exécution en ligne de commande
+ipykernel==7.4.0
+nbconvert==7.17.2

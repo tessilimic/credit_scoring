@@ -362,10 +362,14 @@ def analyser(appels: list[dict], appels_precedents: list[dict], profil: ProfilRe
 
 def rapport(journal: Journal, heures: float, profil: ProfilReference | None = None,
             seuils: Seuils | None = None, fin: datetime | None = None, source: str | None = None) -> Rapport:
-    """Rapport sur les `heures` dernières heures du journal."""
+    """Rapport sur les `heures` dernières heures du journal (jusqu'à `fin` exclue, ou jusqu'à maintenant)."""
+    en_direct = fin is None
     fin = fin or maintenant()
     debut = fin - timedelta(hours=heures)
-    appels = journal.lire(depuis=debut, jusqu_a=fin, source=source)
+    # En direct : tout ce qui est déjà enregistré, y compris dans le tic d'horloge en cours. Sous Windows,
+    # l'horloge n'avance que par pas de 1 à 15 ms : un appel enregistré juste avant aurait le même
+    # horodatage que `fin`, et la borne de fin (stricte) l'exclurait.
+    appels = journal.lire(depuis=debut, jusqu_a=None if en_direct else fin, source=source)
     precedents = journal.lire(depuis=debut - PERIODE_DE_COMPARAISON, jusqu_a=debut, source=source)
     return analyser(appels, precedents, profil, debut, fin, seuils)
 
