@@ -1,0 +1,15 @@
+# Rapport de dérive Evidently (scripts/evidently_report.py), dans un environnement séparé de l'API :
+# evidently 0.7 n'est pas compatible avec pandas 3, imposé à l'API par le modèle (même version
+# qu'à l'entraînement). Ce rapport n'a pas besoin du modèle : il lit le journal et un échantillon.
+#   python -m venv .venv-monitoring
+#   .venv-monitoring/Scripts/pip install -r requirements-monitoring.txt   (bin/pip sous Linux/macOS)
+evidently==0.7.23
+pandas==2.3.3
+numpy==2.4.6
+
+# Lecture du journal (app/journal.py) et de la configuration
+pydantic==2.14.4
+pydantic-settings==2.16.4
+
+# Tests (tests/rapport_evidently)
+pytest==9.2.0

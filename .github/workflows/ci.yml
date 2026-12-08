@@ -1,6 +1,7 @@
 # CI/CD de l'API de credit scoring
 #
-#   Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──> build Docker + tests e2e
+#   Branche + PR ──> tests unitaires ──> tests d'intégration ──> couverture ≥ 85 % ──┬─> build Docker + tests e2e
+#                └─> tests du rapport Evidently (environnement séparé) ─────────────────┘
 #                                                                                              │
 #   Fusion dans main ─────────────────────────────── (mêmes étapes, puis) ────────────────────┴─> Space Hugging Face
 #                                                                                                 (git push LFS + tests e2e)
@@ -139,9 +140,37 @@ jobs:
           name: rapport-couverture
           path: htmlcov/
 
+  evidently:
+    # Evidently n'est pas compatible avec pandas 3 (version de l'API) : environnement séparé
+    name: Tests du rapport Evidently
+    runs-on: ubuntu-latest
+    env:
+      DO_NOT_TRACK: "1"   # pas de télémétrie Evidently
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances (requirements-monitoring.txt)
+        run: pip install -r requirements-monitoring.txt
+
+      - name: Lancer les tests du rapport Evidently
+        run: pytest tests/rapport_evidently --junitxml=reports/evidently.xml
+
+      - name: Publier le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-evidently
+          path: reports/evidently.xml
+
   docker:
     name: Build Docker et tests e2e
-    needs: coverage
+    needs: [coverage, evidently]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

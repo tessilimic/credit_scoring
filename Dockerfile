@@ -17,8 +17,10 @@ RUN pip install -r requirements.txt
 COPY app/ app/
 COPY models/ models/
 
-# L'API ne tourne pas en root
-RUN useradd --create-home --uid 1000 api
+# L'API ne tourne pas en root ; logs/ (journal SQLite des prédictions) lui appartient.
+# Sur Hugging Face, le disque du conteneur est effacé à chaque redémarrage : pour conserver le
+# journal, activer le stockage persistant du Space et définir LOG_DB_PATH=/data/predictions.db
+RUN useradd --create-home --uid 1000 api && mkdir -p /app/logs && chown api:api /app/logs
 USER api
 
 EXPOSE 8000
@@ -26,4 +28,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"
 
 # PORT peut être imposé par l'hébergeur (Render, Heroku, Cloud Run...)
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
+# --no-access-log : chaque requête est déjà loggée en JSON par l'API (app/main.py), avec sa durée
+# et son identifiant ; le log d'accès texte d'uvicorn ferait doublon
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --no-access-log"]

@@ -14,12 +14,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, FilePath, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+RACINE = Path(__file__).resolve().parent.parent
+MODELS_DIR = RACINE / "models"
 
 
 class Settings(BaseSettings):
-    """Paramètres du service (variables d'environnement MODEL_PATH, MODEL_METADATA_PATH,
-    FEATURE_DESCRIPTIONS_PATH et DECISION_THRESHOLD, insensibles à la casse)."""
+    """Paramètres du service, lus dans les variables d'environnement du même nom en majuscules
+    (MODEL_PATH, DECISION_THRESHOLD, LOG_DB_PATH...)."""
 
     model_config = SettingsConfigDict(protected_namespaces=(), extra="ignore")
 
@@ -28,6 +29,16 @@ class Settings(BaseSettings):
     feature_descriptions_path: Path = MODELS_DIR / "feature_descriptions.json"
     decision_threshold: float | None = Field(
         None, gt=0, lt=1, description="Surcharge du seuil de décision (défaut : celui du notebook)")
+
+    # Journalisation et surveillance
+    log_enabled: bool = Field(True, description="Enregistre chaque demande de score dans le journal SQLite")
+    log_db_path: Path = Field(RACINE / "logs" / "predictions.db", description="Journal SQLite des prédictions")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    reference_profile_path: Path = Field(MODELS_DIR / "reference_profile.json",
+                                         description="Distributions de référence (dérive des données)")
+    monitoring_interval_s: float = Field(
+        300, ge=0, description="Intervalle de l'analyse automatique du journal, en secondes (0 : désactivée)")
+    monitoring_window_h: float = Field(24, gt=0, description="Période analysée, en heures")
 
 
 @lru_cache(maxsize=1)

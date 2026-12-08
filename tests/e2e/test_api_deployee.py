@@ -81,3 +81,18 @@ def test_nombre_non_fini_rejete(client, examples, litteral):
     response = client.post("/predict", content=corps, headers={"Content-Type": "application/json"})
     assert _champs_en_erreur(response) == {"AMT_GOODS_PRICE"}
 
+
+
+def test_identifiant_de_requete_renvoye(client, examples):
+    response = client.post("/predict", json=examples["clients"][0], headers={"X-Request-ID": "e2e-trace"})
+    assert response.headers["X-Request-ID"] == "e2e-trace"
+
+
+def test_monitoring_compte_les_appels(client, examples):
+    """Le journal est écrit dans le conteneur : les appels de ces tests y figurent."""
+    client.post("/predict", json=examples["clients"][0])
+    response = client.get("/monitoring", params={"hours": 1})
+    assert response.status_code == 200
+    rapport = response.json()
+    assert rapport["operations"]["n_ok"] >= 1
+    assert rapport["status"] in ("ok", "warning", "critical")
